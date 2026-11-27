@@ -1,1147 +1,125 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meri Pahchan by ChetanPro</title>
+<meta name="theme-color" content="#2F4A3A">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: owner gets a sidebar admin console; customers and agents get a phone-width app column with a bottom tab bar. */
-:root{
-  --bg:#F2F3EF; --surface:#FFFFFF; --surface2:#E9ECE5; --fg:#1B201C; --muted:#5D665E; --line:#D6DBD2;
-  --accent:#9C520C; --accent-fg:#FFFFFF; --accent-soft:#F5E6D4; --core:#2F4A3A;
-  --ok:#1D7A4B; --ok-soft:#DDF2E6; --warn:#9A6200; --warn-soft:#FBEFD5; --bad:#B42318; --bad-soft:#FBE2DE; --info:#22539E; --info-soft:#DFE9F8;
-  --display:"Archivo","Segoe UI",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --r:10px;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#121513; --surface:#1A1F1B; --surface2:#242A25; --fg:#E6E9E3; --muted:#9BA49C; --line:#323A34;
-  --accent:#E2994E; --accent-fg:#1D1206; --accent-soft:#3A2916; --core:#9CC3AA;
-  --ok:#53C48D; --ok-soft:#173526; --warn:#E3A940; --warn-soft:#3A2C10; --bad:#F2765F; --bad-soft:#3E1A15; --info:#7EA9F0; --info-soft:#18284A; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#121513; --surface:#1A1F1B; --surface2:#242A25; --fg:#E6E9E3; --muted:#9BA49C; --line:#323A34;
-  --accent:#E2994E; --accent-fg:#1D1206; --accent-soft:#3A2916; --core:#9CC3AA;
-  --ok:#53C48D; --ok-soft:#173526; --warn:#E3A940; --warn-soft:#3A2C10; --bad:#F2765F; --bad-soft:#3E1A15; --info:#7EA9F0; --info-soft:#18284A; color-scheme:dark}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.45}
-h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
-h1{font-size:22px}h2{font-size:18px}h3{font-size:15px}
-.num,td.n,th.n{font-variant-numeric:tabular-nums}
+:root{--bg:#F2F3EF;--surface:#fff;--fg:#1B201C;--muted:#5D665E;--line:#D6DBD2;--accent:#9C520C;--core:#2F4A3A;--bad:#B42318}
+@media (prefers-color-scheme:dark){:root{--bg:#121513;--surface:#1A1F1B;--fg:#E6E9E3;--muted:#9BA49C;--line:#323A34;--accent:#E2994E;--core:#1f3328;--bad:#F2765F;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{background:var(--core);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;font-weight:800;font-size:19px}
+.top small{font-weight:500;font-size:12px;opacity:.8;margin-left:6px}
+main{max-width:440px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;margin:4px 0 0}p{margin:0}.muted{color:var(--muted)}.small{font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
+input,textarea{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+button{font:inherit;font-weight:700;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}button:disabled{opacity:.6}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;padding:9px;font-size:13px}.tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.msg{font-size:13px;font-weight:600;color:var(--bad);min-height:1em}
 a{color:var(--accent)}
-button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
-textarea{min-height:70px}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
-label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-size:13px}
-label.chk input{width:auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none;color:var(--fg)}
-.btn:hover{border-color:var(--muted)}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.btn.ok{background:var(--ok);border-color:var(--ok);color:var(--surface)}
-.btn.bad{color:var(--bad);border-color:var(--bad)}
-.btn.sm{padding:5px 10px;font-size:12px}
-.btn.ghost{border-color:transparent;background:transparent}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.row.end{justify-content:flex-end}
-.between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.grid{display:grid;gap:10px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.stack{display:flex;flex-direction:column;gap:12px}
-.muted{color:var(--muted)}.small{font-size:12px}.b{font-weight:600}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
-.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
-.p-ok{background:var(--ok-soft);color:var(--ok)}.p-warn{background:var(--warn-soft);color:var(--warn)}.p-bad{background:var(--bad-soft);color:var(--bad)}.p-info{background:var(--info-soft);color:var(--info)}.p-mute{background:var(--surface2);color:var(--muted)}.p-acc{background:var(--accent-soft);color:var(--accent)}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--surface2)}
-td.n,th.n{text-align:right}
-tr:last-child td{border-bottom:0}
-tr.click{cursor:pointer}tr.click:hover td{background:var(--surface2)}
-.kpi{display:flex;flex-direction:column;gap:2px}
-.kpi .v{font-family:var(--display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.kpi .l{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
-.empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
-.strike{text-decoration:line-through;color:var(--muted)}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}
-.tab.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-/* top bar */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--core);color:#F4F1EA;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--core)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .top{background:#1F2F25}}
-:root[data-theme="dark"] .top{background:#1F2F25}
-.top .brand{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.01em}
-.top .brand small{font-weight:500;opacity:.75;font-size:12px;margin-left:6px}
-.seg{display:inline-flex;background:rgba(255,255,255,.12);border-radius:99px;padding:3px}
-.seg button{border:0;background:transparent;color:inherit;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer}
-.seg button.on{background:#F4F1EA;color:#1F2F25}
-/* admin */
-.admin{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 54px)}
-.side{border-right:1px solid var(--line);background:var(--surface);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
-.side button{text-align:left;border:0;background:transparent;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:500;display:flex;justify-content:space-between;align-items:center}
-.side button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
-.side button .cnt{background:var(--bad);color:var(--surface);border-radius:99px;font-size:10px;padding:1px 6px;font-weight:700}
-.main{padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0;display:flex;flex-direction:column;gap:16px;max-width:1200px}
-@media (max-width:820px){.admin{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.side button{white-space:nowrap}}
-/* phone app */
-.phone{max-width:440px;margin:0 auto;min-height:calc(100vh - 54px);background:var(--bg);display:flex;flex-direction:column;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-.phone .scr{flex:1;padding-block:16px 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
-.bnav{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
-.bnav button{flex:1;border:0;background:transparent;padding:10px 4px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
-.bnav button.on{color:var(--accent)}
-.bnav svg{width:20px;height:20px}
-.hello{background:var(--core);color:#F4F1EA;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hello{background:#22382B}}
-:root[data-theme="dark"] .hello{background:#22382B}
-.hello .id{font-family:var(--display);font-size:12px;letter-spacing:.1em;opacity:.85}
-.hello .disc{display:inline-block;background:#F4F1EA;color:#1F2F25;border-radius:99px;padding:3px 10px;font-weight:700;font-size:12px;align-self:flex-start}
-.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.cat{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px;text-align:left;cursor:pointer;font-weight:600;display:flex;flex-direction:column;gap:6px}
-.cat .sw{height:26px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--accent-soft) 0 6px,var(--surface2) 6px 9px,var(--accent-soft) 9px 13px)}
-.prod{display:flex;flex-direction:column;gap:8px}
-.prod .nm{font-weight:600}
-.rate{font-family:var(--display);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
-.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.step button{border:0;background:var(--surface2);width:32px;height:32px;cursor:pointer;font-size:16px;font-weight:700}
-.step input{border:0;border-radius:0;width:56px;text-align:center;padding:6px 2px}
-.banner{border-radius:var(--r);padding:12px 14px;background:var(--accent-soft);color:var(--accent);font-weight:600;display:flex;flex-direction:column;gap:2px}
-.banner small{font-weight:500;color:var(--fg)}
-.timeline{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:11px}
-.timeline span{padding:2px 7px;border-radius:99px;background:var(--surface2);color:var(--muted);font-weight:600}
-.timeline span.on{background:var(--ok-soft);color:var(--ok)}
-.timeline span.cur{background:var(--accent);color:var(--accent-fg)}
-.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:10px 6px;text-align:center;cursor:pointer;font-size:12px;font-weight:600}
-.tile.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-/* modal */
-.ov{position:fixed;inset:0;background:rgba(10,14,11,.5);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px))}
-.modal{background:var(--surface);border-radius:12px;width:100%;max-width:760px;padding:18px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--line)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;z-index:60;font-size:13px;max-width:90vw;text-align:center}
-.toast.err{background:var(--bad);color:var(--surface)}
-.note{font-size:12px;border-left:3px solid var(--warn);padding:6px 10px;background:var(--warn-soft);border-radius:0 6px 6px 0}
-.inv{font-size:12px}.inv h2{font-size:16px}
-.sec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-@media (prefers-reduced-motion:no-preference){.toast{animation:pop .2s ease-out}@keyframes pop{from{opacity:0;transform:translate(-50%,8px)}}}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bg)}
 </style>
-
-<div id="app"></div>
-<div id="layer"></div>
-
+</head>
+<body>
+<div id="login">
+  <div class="top">Meri Pahchan<small>ChetanPro</small></div>
+  <main id="box"><p class="muted">Loading…</p></main>
+</div>
+<iframe id="app" title="Meri Pahchan app"></iframe>
 <script>
 "use strict";
-/* ============ constants ============ */
-const ROLES = {dealer:'Dealer',distributor:'Distributor',retailer:'Retailer',carpenter:'Carpenter',architect:'Architect',designer:'Interior Designer',contractor:'Contractor',b2c:'Individual (B2C)',agent:'Sales Agent'};
-const CUST_ROLES = ['dealer','distributor','retailer','carpenter','architect','designer','contractor','b2c'];
-const STATUSES = {pending:['Pending','p-warn'],approved:['Approved','p-ok'],on_hold:['On hold','p-info'],rejected:['Rejected','p-bad'],suspended:['Suspended','p-bad']};
-const ORDER_FLOW = ['Placed','Confirmed','Dispatched','Delivered'];
-const ORDER_PILL = {Placed:'p-warn',Confirmed:'p-info',Dispatched:'p-acc',Delivered:'p-ok',Cancelled:'p-bad',Requested:'p-warn',Sent:'p-info',Converted:'p-ok',Expired:'p-mute'};
-const PERMS = [
-  ['seeRates','See own special rates'],['order','Place orders'],['quote','Request quotations'],['credit','Credit / pay later'],
-  ['seeStock','See exact stock quantity'],['autoConfirm','Orders auto-confirmed'],['register','Register new customers (agent)'],['agentOrder','Order for customers (agent)']];
-const BASE_DEF = {seeRates:true,order:true,quote:true,credit:false,seeStock:false,autoConfirm:false,register:false,agentOrder:false};
-const ROLE_DEF = {
-  dealer:{}, distributor:{}, retailer:{}, carpenter:{}, architect:{}, designer:{}, contractor:{},
-  b2c:{quote:false}, agent:{register:true,agentOrder:true}
-};
-const ROLE_DISC = {dealer:10,distributor:20,retailer:5,carpenter:5,architect:5,designer:5,contractor:5,b2c:0,agent:0};
-const STATES = ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu and Kashmir','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Chandigarh','Puducherry','Ladakh'];
-const PAYMODES = {online:'Online (UPI / card)',credit:'Credit / pay later',advance:'Advance 30%, balance on delivery',offline:'Cash / cheque / NEFT'};
-const COLS = ['categories','brands','products','accounts','rules','schemes','orders','leads','commrules','targets'];
+/* ===== Paste your two PUBLIC values here (Supabase > Project Settings > API Keys) =====
+   Never put the service_role / secret key or the database password in this file. */
+const SUPABASE_URL = 'https://xqgjfpicrbojqsgvtqif.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_FmfGFT2NTWelpyf9Ib1iWA_USQKtstM';
+/* ===================================================================================== */
+const LOGIN_DOMAIN = 'phone.meripahchan.app';   // must match the app
+const APP_BUCKET = 'app', APP_FILE = 'app.html';
 
-/* ============ state ============ */
-const S = {settings:{}, audit:[]}; COLS.forEach(c=>S[c]={});
-const UI = {authUser:null, snap:false,mode:null, aTab:'dashboard', pTab:'home', sess:null, cart:{}, acting:null, f:{}, modal:null, toast:null, loaded:new Set(), slow:false, isOwner:false, readOnly:false, noDb:false, regPrefill:null};
-let db=null, sb=null;
-/* ============ Supabase connection ============
-   Paste your project's values here (Supabase > Project Settings > API).
-   Both are public values; the database rules decide what each person may see. */
-const SUPABASE_URL = '';
-const SUPABASE_ANON_KEY = '';
-const LOGIN_DOMAIN = 'phone.meripahchan.app';   // logins are stored as <mobile>@this, no email is ever sent
-const PX = {}; const pxAsked = new Set(); let pxQ = new Map(), pxT = null;
-function getCfg(){ if(SUPABASE_URL && SUPABASE_ANON_KEY) return {url:SUPABASE_URL,key:SUPABASE_ANON_KEY}; const c=ls.get('cp_sb_cfg'); return c?.url&&c?.key ? c : null; }
+const $ = s => document.querySelector(s);
+const digits = s => String(s||'').replace(/\D/g,'');
+const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const loginEmail = m => digits(m).slice(-10)+'@'+LOGIN_DOMAIN;
 const pinPass = (m,pin) => 'cp-'+pin+'-'+digits(m).slice(-10);
-const PIN_RE = /^\d{6}$/;
-function errText(e){ const m=String(e?.message||e||''); if(/Failed to fetch|NetworkError|network/i.test(m)) return 'No internet connection. Try again.'; if(/row-level security|permission denied/i.test(m)) return 'You are not allowed to change this.'; if(/duplicate key.*mobile/i.test(m)) return 'This mobile number is already registered.'; return m.replace(/^.*?ERROR:\s*/,'') || 'Could not save. Try again.'; }
+function cfg(){ if(SUPABASE_URL && SUPABASE_ANON_KEY) return {url:SUPABASE_URL,key:SUPABASE_ANON_KEY}; try{ const c=JSON.parse(localStorage.getItem('cp_sb_cfg')); if(c?.url&&c?.key) return c; }catch(e){} return null; }
+let sb=null, tab='login';
 
-/* ============ helpers ============ */
-const h = v => String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inr = n => '₹' + (Math.round((+n||0)*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
-const r2 = n => Math.round((+n||0)*100)/100;
-const today = () => new Date().toISOString().slice(0,10);
-const monthKey = d => (d||today()).slice(0,7);
-const fmtD = iso => iso ? new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '';
-const fmtDT = iso => iso ? new Date(iso).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
-const vals = o => Object.values(o||{});
-const sortBy = (a,f) => a.slice().sort((x,y)=> (f(x)>f(y)?1:f(x)<f(y)?-1:0));
-const set = () => S.settings || {};
-const newId = col => (crypto.randomUUID ? crypto.randomUUID() : 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,12));
-const digits = s => String(s||'').replace(/\D/g,'');
-const opt = (v,l,sel) => `<option value="${h(v)}"${String(v)===String(sel)?' selected':''}>${h(l)}</option>`;
-const pill = (txt,cls) => `<span class="pill ${cls}">${h(txt)}</span>`;
-const stPill = s => pill((STATUSES[s]||[s])[0], (STATUSES[s]||[0,'p-mute'])[1]);
-const accName = a => a ? (a.company || a.name || a.mobile) : '—';
-const accLabel = a => a ? `${a.publicId?a.publicId+' · ':''}${accName(a)}` : '—';
-const catName = id => S.categories[id]?.name || '—';
-const brandName = id => S.brands[id]?.name || '—';
-async function sha(s){ try{ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }catch(e){ let x=0; for(const c of s) x=(x*31+c.charCodeAt(0))|0; return 'w'+x; } }
-const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-
-function toast(msg, err){ UI.toast={msg,err}; drawLayer(); clearTimeout(toast.t); toast.t=setTimeout(()=>{UI.toast=null;drawLayer();}, 2800); }
-function wErr(e){ console.error(e); toast(errText(e), true); throw e; }
-const clean = d => { const o={}; for(const [k,v] of Object.entries(d||{})) if(k!=='id' && k[0]!=='_' && v!==undefined) o[k]=v; return o; };
-function rowDoc(t,r){ const d={id:r.id,...(r.data||{})}; if(t==='accounts') d._login=!!r.user_id; return d; }
-async function put(col,id,data){ if(!sb) return toast('Database not connected',true); const d=clean(data); const {error}=await sb.from(col).upsert({id,data:d}); if(error) wErr(error); if(UI.isOwner){ S[col][id]={...(S[col][id]?{_login:S[col][id]._login}:{}),id,...d}; schedule(); } else await loadSnap(); }
-async function upd(col,id,data){ if(!sb) return toast('Database not connected',true); const cur=S[col][id]||{}; const d=clean({...cur,...data}); const {error}=await sb.from(col).update({data:d}).eq('id',id); if(error) wErr(error); if(UI.isOwner){ S[col][id]={...cur,...d,id}; schedule(); } else await loadSnap(); }
-async function del(col,id){ if(!sb) return; const {error}=await sb.from(col).delete().eq('id',id); if(error) wErr(error); delete S[col][id]; schedule(); }
-async function rpc(fn,args){ const {data,error}=await sb.rpc(fn,args||{}); if(error){ toast(errText(error),true); return {error}; } return {data}; }
-async function saveSettings(patch){ const cur = clean({...set(), ...patch}); const {error}=await sb.from('settings').upsert({id:'settings',data:cur}); if(error) wErr(error); S.settings=cur; schedule(); }
-async function audit(action, entity, note){ if(!UI.isOwner) return; try{ await sb.from('audit').insert({id:newId(),data:{at:new Date().toISOString(), actor: actorLabel(), action, entity:entity||'', note:note||''}}); }catch(e){} }
-function actorLabel(){ if(UI.mode==='admin') return 'Admin'; const a=curAcc(); return a ? accLabel(a) : 'Visitor'; }
-
-/* ============ access ============ */
-function perm(a,k){ if(!a) return false; const o=a.perms?.[k]; if(o===true||o===false) return o; const rd=set().roleDefaults?.[a.role]?.[k]; if(rd===true||rd===false) return rd; const d=ROLE_DEF[a.role]?.[k]; return d!==undefined ? d : BASE_DEF[k]; }
-function roleDefault(role,k){ const rd=set().roleDefaults?.[role]?.[k]; if(rd===true||rd===false) return rd; const d=ROLE_DEF[role]?.[k]; return d!==undefined ? d : BASE_DEF[k]; }
-function roleDisc(role){ const v=set().roleDiscount?.[role]; return v===undefined||v==='' ? (ROLE_DISC[role]||0) : +v; }
-function visibleProducts(a){ const hid=new Set(a?.hiddenCats||[]); return vals(S.products).filter(p=>p.active!==false && !hid.has(p.categoryId) && S.categories[p.categoryId]?.active!==false); }
-function curAcc(){ return UI.sess ? S.accounts[UI.sess] : null; }
-
-/* ============ pricing engine ============ */
-function ruleLive(r,qty){ const t=today(); return r.active!==false && (!r.from||r.from<=t) && (!r.to||r.to>=t) && (!r.minQty||qty>=+r.minQty); }
-function scopeHit(r,p){ return r.scope==='all' || (r.scope==='product'&&r.scopeId===p.id) || (r.scope==='brand'&&r.scopeId===p.brandId) || (r.scope==='category'&&r.scopeId===p.categoryId); }
-function applyRule(base,type,value){ value=+value||0; return type==='fixed'?value : type==='amount'? base-value : base*(1-value/100); }
-function schemeFor(a,p,qty){ const t=today(); return vals(S.schemes).filter(s=>s.active!==false && (!s.from||s.from<=t) && (!s.to||s.to>=t) && (!s.roles?.length || s.roles.includes(a.role)) && (!s.users?.length || s.users.includes(a.id)) && scopeHit(s,p) && (!s.minQty||qty>=+s.minQty)).sort((x,y)=>(+y.pct||0)-(+x.pct||0))[0]; }
-function priceFor(a,p,qty=1){
-  if(!UI.isOwner && a) return srvPrice(a,p,qty);
-  const base=+p.basePrice||0, mrp=+p.mrp||base;
-  const res=(rate,label,tier)=>{ rate=Math.max(r2(rate), +p.floorPrice||0); return {rate:r2(rate), label, tier, base, mrp, save: mrp>0? Math.max(0,Math.round((1-rate/mrp)*100)) : 0}; };
-  if(!a) return res(base,'Base price',7);
-  const mine = vals(S.rules).filter(r=>r.appliesTo==='user' && r.appliesId===a.id && ruleLive(r,qty) && scopeHit(r,p));
-  const pick = sc => mine.filter(r=>r.scope===sc).sort((x,y)=>applyRule(base,x.type,x.value)-applyRule(base,y.type,y.value))[0];
-  const sp = pick('product');
-  if(sp) return res(applyRule(base,sp.type,sp.value),'Your special rate',1);
-  // customer-level (tiers 3-6)
-  let cust=null;
-  const br=pick('brand'), ct=pick('category'), al=pick('all');
-  if(br) cust={rate:applyRule(base,br.type,br.value),label:'Your '+brandName(p.brandId)+' discount',tier:3};
-  else if(ct) cust={rate:applyRule(base,ct.type,ct.value),label:'Your '+catName(p.categoryId)+' discount',tier:4};
-  else if(al) cust={rate:applyRule(base,al.type,al.value),label:'Your discount',tier:5};
-  else if(+a.discountPct>0) cust={rate:base*(1-(+a.discountPct)/100),label:`Your discount ${+a.discountPct}%`,tier:5};
-  else {
-    const rr = vals(S.rules).filter(r=>r.appliesTo==='role' && r.appliesId===a.role && ruleLive(r,qty) && scopeHit(r,p));
-    const rank={product:0,brand:1,category:2,all:3}; rr.sort((x,y)=>rank[x.scope]-rank[y.scope]);
-    if(rr[0]) cust={rate:applyRule(base,rr[0].type,rr[0].value),label:ROLES[a.role]+' rate',tier:6};
-    else if(roleDisc(a.role)>0) cust={rate:base*(1-roleDisc(a.role)/100),label:`${ROLES[a.role]} discount ${roleDisc(a.role)}%`,tier:6};
+function view(){
+  const B=$('#box');
+  if(!window.supabase){ B.innerHTML='<div class="card"><h1>No connection</h1><p class="muted">Check the internet and reload.</p></div>'; return; }
+  if(!cfg()){ B.innerHTML=`<form class="card" id="f-cfg"><h1>Connect the database</h1><p class="muted small">Admin: this page has no Supabase values yet. Paste them for a test on this phone, or put them at the top of index.html for everyone.</p>
+    <label>Project URL<input name="url" placeholder="https://xxxx.supabase.co"></label><label>anon / publishable key<textarea name="key" rows="3"></textarea></label>
+    <div class="msg" id="msg"></div><button class="pri">Connect</button></form>`;
+    $('#f-cfg').onsubmit=e=>{ e.preventDefault(); const f=new FormData(e.target); const url=String(f.get('url')).trim().replace(/\/+$/,''), key=String(f.get('key')).trim();
+      if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return say('Project URL should look like https://xxxx.supabase.co');
+      if(/^sb_secret_/i.test(key) || /service_role/.test(atobSafe(key))) return say('That is a secret key. Use the anon / publishable key.');
+      if(key.length<30) return say('Paste the full key.');
+      localStorage.setItem('cp_sb_cfg',JSON.stringify({url,key})); location.reload(); };
+    return; }
+  const tabs=`<div class="tabs"><button type="button" data-t="login" class="${tab==='login'?'on':''}">Log in</button><button type="button" data-t="new" class="${tab==='new'?'on':''}">New account</button></div>`;
+  if(tab==='admin'){
+    B.innerHTML=`<h1>Admin login</h1><form class="card" id="f-admin"><label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label><div class="msg" id="msg"></div><button class="pri">Log in</button></form>
+      <p class="small" style="text-align:center"><a href="#" data-t="login">Back</a></p>`;
+  } else if(tab==='new'){
+    B.innerHTML=`<h1>Mera App, Meri Pahchan</h1>${tabs}<form class="card" id="f-new"><p class="small muted">Dealers, distributors, retailers, carpenters, architects, designers, contractors, sales agents and individual buyers. The admin approves every account. If your sales agent already added you, use the same mobile.</p>
+      <label>Mobile number<input name="mobile" inputmode="numeric" maxlength="14" required placeholder="10-digit mobile"></label>
+      <label>Create a 6-digit PIN<input name="pin" type="password" inputmode="numeric" maxlength="6" required></label>
+      <label>Enter the PIN again<input name="pin2" type="password" inputmode="numeric" maxlength="6" required></label>
+      <div class="msg" id="msg"></div><button class="pri">Continue</button></form>`;
+  } else {
+    B.innerHTML=`<h1>Mera App, Meri Pahchan</h1>${tabs}<form class="card" id="f-login"><label>Mobile number<input name="mobile" inputmode="numeric" maxlength="14" required placeholder="10-digit mobile" autocomplete="username"></label>
+      <label>PIN<input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="6 digits" autocomplete="current-password"></label>
+      <div class="msg" id="msg"></div><button class="pri">Log in</button><p class="small muted">Forgot your PIN? Ask the admin to reset your login, then open New account with the same mobile.</p></form>
+      <p class="small" style="text-align:center"><a href="#" data-t="admin">Admin login</a></p>`;
   }
-  const sc = schemeFor(a,p,qty);
-  if(sc){
-    if(set().stackSchemes && cust) return res(cust.rate*(1-(+sc.pct||0)/100), cust.label+' + scheme '+sc.name, 2);
-    return res(base*(1-(+sc.pct||0)/100),'Scheme: '+sc.name,2);
+  B.querySelectorAll('[data-t]').forEach(el=>el.onclick=e=>{ e.preventDefault(); tab=el.dataset.t; view(); });
+  const fl=$('#f-login'), fn=$('#f-new'), fa=$('#f-admin');
+  if(fl) fl.onsubmit=busy(async f=>{ const m=digits(f.get('mobile')).slice(-10), pin=String(f.get('pin'));
+    if(m.length!==10) return say('Enter your 10-digit mobile number.'); if(!/^\d{6}$/.test(pin)) return say('PIN is 6 digits.');
+    const {error}=await sb.auth.signInWithPassword({email:loginEmail(m),password:pinPass(m,pin)});
+    if(error) return say(/invalid/i.test(error.message)?'Wrong mobile number or PIN. New here? Tap New account.':error.message);
+    openApp(); });
+  if(fn) fn.onsubmit=busy(async f=>{ const m=digits(f.get('mobile')).slice(-10), pin=String(f.get('pin'));
+    if(m.length!==10) return say('Enter a 10-digit mobile number.'); if(!/^\d{6}$/.test(pin)) return say('PIN must be 6 digits.'); if(pin!==String(f.get('pin2'))) return say('The two PINs do not match.');
+    let {data,error}=await sb.auth.signUp({email:loginEmail(m),password:pinPass(m,pin)});
+    if(error && /already|registered|exists/i.test(error.message)){ ({data,error}=await sb.auth.signInWithPassword({email:loginEmail(m),password:pinPass(m,pin)})); if(error) return say('This mobile already has an account. Log in, or ask the admin to reset your login.'); }
+    else if(error) return say(error.message);
+    if(!data?.session) return say('Admin: switch off "Confirm email" in Supabase (Authentication > Providers > Email).');
+    openApp(); });
+  if(fa) fa.onsubmit=busy(async f=>{ const {error}=await sb.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
+    if(error) return say(/invalid/i.test(error.message)?'Wrong email or password.':error.message); openApp(); });
+}
+function atobSafe(k){ try{ return atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')); }catch(e){ return ''; } }
+function say(t){ const m=$('#msg'); if(m) m.textContent=t; }
+function busy(fn){ return async e=>{ e.preventDefault(); const b=e.target.querySelector('button.pri'); b.disabled=true; say(''); try{ await fn(new FormData(e.target)); }catch(err){ say(/fetch|network/i.test(err?.message)?'No internet connection. Try again.':'Something went wrong. Try again.'); console.error(err); } finally{ b.disabled=false; } }; }
+
+// After login, the real app is downloaded from a private Supabase Storage bucket (signed-in users only)
+async function openApp(){
+  $('#box').innerHTML='<p class="muted">Opening the app…</p>';
+  const {data,error}=await sb.storage.from(APP_BUCKET).download(APP_FILE);
+  if(error || !data){ console.error(error); await sb.auth.signOut(); tab='login'; view(); return say('The app could not be loaded. Admin: upload app.html to the "app" storage bucket.'); }
+  const c=cfg(); const q=s=>"'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+  let html=await data.text();
+  html=html.replace("const SUPABASE_URL = '';","const SUPABASE_URL = "+q(c.url)+";").replace("const SUPABASE_ANON_KEY = '';","const SUPABASE_ANON_KEY = "+q(c.key)+";");
+  const fr=$('#app'); fr.srcdoc=html; fr.style.display='block'; $('#login').style.display='none';
+}
+
+(async function(){
+  const c=cfg();
+  if(window.supabase && c){
+    sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'cp-auth'}});
+    const {data:{session}}=await sb.auth.getSession();
+    if(session){ const u=await sb.auth.getUser(); if(!u.error && u.data?.user) return openApp(); await sb.auth.signOut(); }
   }
-  if(cust) return res(cust.rate,cust.label,cust.tier);
-  return res(base,'Base price',7);
-}
-function srvPrice(a,p,qty){
-  qty=Math.max(1,Math.floor(+qty||1)); const m=PX[a.id]||{}; const k=p.id+':'+qty;
-  if(!m[k] && !pxAsked.has(a.id+'|'+k)){ pxAsked.add(a.id+'|'+k); if(!pxQ.has(a.id)) pxQ.set(a.id,[]); pxQ.get(a.id).push({productId:p.id,qty}); clearTimeout(pxT); pxT=setTimeout(flushPx,40); }
-  return m[k] || m[p.id+':1'] || {rate:+p.basePrice||0,label:'Loading rate…',tier:9,base:+p.basePrice||0,mrp:+p.mrp||+p.basePrice||0,save:0};
-}
-async function flushPx(){ const q=pxQ; pxQ=new Map(); for(const [aid,items] of q){ const {data,error}=await sb.rpc('prices',{p_account:aid,p_items:items}); if(!error&&data) PX[aid]={...(PX[aid]||{}),...data}; } schedule(); }
-function gstSplit(a, taxable, gstAmt){ const cs=set().companyState||'Uttar Pradesh'; return (a?.state && a.state!==cs) ? {igst:gstAmt} : {cgst:gstAmt/2, sgst:gstAmt/2}; }
-
-/* ============ orders / money ============ */
-function orderTotals(items){ let sub=0,gst=0; items.forEach(i=>{ const t=r2(i.rate*i.qty); sub+=t; gst+=t*(+i.gst||0)/100; }); return {subtotal:r2(sub), gst:r2(gst), total:r2(sub+gst)}; }
-const paidOf = o => (o.payments||[]).reduce((s,p)=>s+(+p.amount||0),0);
-const isLiveOrder = o => o.kind!=='quote' && o.status!=='Cancelled';
-function dueOf(o){ return isLiveOrder(o) && o.status!=='Placed' ? Math.max(0,r2(o.total-paidOf(o))) : 0; }
-function outstanding(accId){ return r2(vals(S.orders).filter(o=>o.customerId===accId).reduce((s,o)=>s+dueOf(o),0)); }
-function ordersOf(accId){ return sortBy(vals(S.orders).filter(o=>o.customerId===accId),o=>o.createdAt).reverse(); }
-function orderNo(kind){ const d=new Date(); const p=kind==='quote'?'QT':'CP'; return `${p}-${String(d.getFullYear()).slice(2)}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${Math.random().toString(36).slice(2,6).toUpperCase()}`; }
-
-/* ============ commission ============ */
-function commPct(agentId, line){
-  const p=S.products[line.productId]||{id:line.productId,categoryId:line.categoryId,brandId:line.brandId};
-  let best=null,score=-1;
-  vals(S.commrules).forEach(r=>{ if(r.active===false) return; if(r.agentId && r.agentId!==agentId) return; if(!scopeHit(r,p)) return;
-    const sc=(r.agentId?10:0)+({product:3,brand:2,category:1,all:0}[r.scope]||0); if(sc>score){score=sc;best=r;} });
-  return best ? +best.pct||0 : (+set().defaultCommission||0);
-}
-function commOf(o){ if(!o.agentId || o.kind==='quote') return null; const amt=r2(o.items.reduce((s,i)=>s+i.rate*i.qty*commPct(o.agentId,i)/100,0));
-  let st='Pending'; if(o.status==='Cancelled') st='Reversed'; else if(o.commPaid) st='Paid'; else if(o.status==='Delivered' && paidOf(o)>=o.total-0.5) st='Earned';
-  return {amount:amt,status:st}; }
-function agentMonth(agentId, mk){
-  const os=vals(S.orders).filter(o=>o.agentId===agentId && isLiveOrder(o) && monthKey(o.createdAt)===mk);
-  const sales=r2(os.reduce((s,o)=>s+o.subtotal,0));
-  const delivered=r2(os.filter(o=>o.status==='Delivered').reduce((s,o)=>s+o.subtotal,0));
-  const t=S.targets[agentId+'_'+mk]; const target=+t?.amount||0;
-  let bonus=0; if(target>0){ const pc=delivered/target*100; if(pc>=120 && t.bonus120) bonus=+t.bonus120; else if(pc>=100 && t.bonus100) bonus=+t.bonus100; }
-  const cm={Pending:0,Earned:0,Paid:0};
-  vals(S.orders).filter(o=>o.agentId===agentId && monthKey(o.createdAt)===mk).forEach(o=>{const c=commOf(o); if(c&&cm[c.status]!==undefined) cm[c.status]+=c.amount;});
-  return {sales,delivered,target,bonus,orders:os.length,comm:cm};
-}
-
-/* ============ boot ============ */
-let renderQ=false, deferred=false;
-function schedule(){ if(renderQ) return; renderQ=true; requestAnimationFrame(()=>{ renderQ=false; const ae=document.activeElement; if(ae && ae.closest && ae.closest('#app,#layer') && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && !ae.dataset.live){ deferred=true; return; } render(); }); }
-document.addEventListener('focusout', ()=>{ if(deferred){ setTimeout(()=>{ const ae=document.activeElement; if(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && !ae.dataset.live) return; deferred=false; render(); },150); } });
-
-function markLoaded(){ COLS.forEach(c=>UI.loaded.add(c)); UI.loaded.add('settings'); UI.slow=false; }
-function applySnap(d){
-  if(d.settings) S.settings=d.settings;
-  COLS.forEach(c=>{ const m={}; Object.entries(d[c]||{}).forEach(([id,x])=>{ if(x) m[id]={id,...x}; }); S[c]=m; });
-  Object.entries(d.prices||{}).forEach(([aid,mp])=>{ PX[aid]={...(PX[aid]||{}),...mp}; });
-  pxAsked.clear();
-  UI.sess=d.me||null; UI.snap=true; markLoaded(); schedule();
-}
-async function loadSnap(){ if(!sb||!UI.authUser||UI.isOwner) return; const {data,error}=await sb.rpc('app_snapshot'); if(error){ console.error(error); UI.slow=true; schedule(); return; } if(data?.admin){ return startAdmin(); } applySnap(data||{}); }
-async function fetchAll(t, cols){ const out=[]; for(let from=0;;from+=1000){ const {data,error}=await sb.from(t).select(cols).range(from,from+999); if(error) throw error; out.push(...data); if(data.length<1000) break; } return out; }
-let adminCh=null;
-async function startAdmin(){
-  UI.isOwner=true; UI.mode='admin'; UI.sess=null;
-  try{
-    await Promise.all(COLS.map(async c=>{ const rows=await fetchAll(c, c==='accounts'?'id,data,user_id':'id,data'); const m={}; rows.forEach(r=>m[r.id]=rowDoc(c,r)); S[c]=m; }));
-    const {data:st}=await sb.from('settings').select('data').eq('id','settings').maybeSingle(); S.settings=st?.data||{};
-    const {data:au}=await sb.from('audit').select('id,data').order('at',{ascending:false}).limit(150); S.audit=(au||[]).map(r=>({id:r.id,...r.data}));
-    markLoaded();
-  }catch(e){ console.error(e); UI.slow=true; }
-  if(!adminCh){ adminCh=sb.channel('admin-live').on('postgres_changes',{event:'*',schema:'public'},pl=>{
-    const t=pl.table; if(t==='settings'){ if(pl.new?.data) S.settings=pl.new.data; }
-    else if(t==='audit'){ if(pl.eventType==='INSERT'){ S.audit.unshift({id:pl.new.id,...pl.new.data}); S.audit=S.audit.slice(0,150);} }
-    else if(S[t]){ if(pl.eventType==='DELETE'){ delete S[t][pl.old?.id]; } else if(pl.new?.id){ S[t][pl.new.id]=rowDoc(t,pl.new); } }
-    schedule(); }).subscribe(); }
-  schedule();
-}
-async function afterLogin(){
-  const {data,error}=await sb.rpc('app_snapshot');
-  if(error){ console.error(error); toast(errText(error),true); UI.slow=true; return schedule(); }
-  if(data?.admin) return startAdmin();
-  if(!data?.me){
-    const u=await sb.auth.getUser(); if(u.error||!u.data?.user){ toast('Your login was reset. Register again with your mobile.',true); return signOut(); }
-    const c=await sb.rpc('register_account',{p:{claimOnly:true}}); if(c.data){ return loadSnap(); } }
-  applySnap(data||{});
-}
-(async function boot(){
-  render();
-  const cfg=getCfg();
-  if(!cfg || !window.supabase){ UI.noDb=true; render(); return; }
-  sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'cp-auth'}});
-  UI.mode='app'; UI.cart = ls.get('cp_cart')||{};
-  const timer=setTimeout(()=>{ if(UI.loaded.size<COLS.length+1){UI.slow=true;schedule();} },10000);
-  try{ const {data:ps}=await sb.rpc('public_settings'); if(ps) S.settings=ps; }catch(e){}
-  const {data:{session}}=await sb.auth.getSession();
-  if(session){ UI.authUser=session.user; await afterLogin(); } else { markLoaded(); }
-  clearTimeout(timer);
-  sb.auth.onAuthStateChange((ev,s)=>{ if(ev==='SIGNED_OUT'){ resetState(); render(); } });
-  setInterval(()=>{ if(document.visibilityState==='visible') loadSnap(); }, 30000);
-  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') loadSnap(); });
-  schedule();
+  view();
 })();
-function resetState(){ COLS.forEach(c=>S[c]={}); S.audit=[]; markLoaded(); UI.authUser=null; UI.isOwner=false; UI.sess=null; UI.acting=null; UI.snap=false; UI.mode='app'; UI.pTab='home'; Object.keys(PX).forEach(k=>delete PX[k]); if(adminCh){ sb.removeChannel(adminCh); adminCh=null; } sb.rpc('public_settings').then(r=>{ if(r.data){ S.settings=r.data; schedule(); } }); }
-async function signOut(){ await sb.auth.signOut(); resetState(); render(); }
-
-/* ============ render root ============ */
-function render(){
-  const app=document.getElementById('app');
-  const ae=document.activeElement; const fid=ae?.id; const sel=(ae && 'selectionStart' in ae)?[ae.selectionStart,ae.selectionEnd]:null;
-  app.innerHTML = topBar() + (UI.noDb ? noDbView() : UI.mode==='admin' ? adminView() : appView());
-  if(fid){ const el=document.getElementById(fid); if(el && el.dataset.live){ el.focus(); try{ if(sel) el.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
-  drawLayer();
-}
-function topBar(){
-  const sub = set().companyName || 'ChetanPro';
-  return `<div class="top"><div class="between"><div class="brand">Meri Pahchan<small>${h(sub)}</small></div>
-  ${UI.isOwner ? `<div class="seg"><button data-act="mode" data-v="admin" class="${UI.mode==='admin'?'on':''}">Admin panel</button><button data-act="mode" data-v="app" class="${UI.mode==='app'?'on':''}">Customer / agent app</button><button data-act="signout">Sign out</button></div>`:''}
-  </div></div>`;
-}
-function noDbView(){ const c=ls.get('cp_sb_cfg')||{}; return `<div class="main" style="margin:0 auto;max-width:560px"><form class="card stack" data-form="setupcfg"><h2>Connect the database</h2><p class="muted">${window.supabase?'This copy of the app is not linked to a Supabase project yet. Admin: paste the Project URL and the anon (publishable) key from Supabase &gt; Project Settings &gt; API Keys.':'The Supabase library could not load. Check the internet connection and reload.'}</p>
-  <label>Project URL<input id="cfg-u" name="url" placeholder="https://xxxx.supabase.co" value="${h(c.url||'')}"></label>
-  <label>anon / publishable key<textarea id="cfg-k" name="key" placeholder="eyJ...">${h(c.key||'')}</textarea></label>
-  <p class="small muted">Never paste the service_role or secret key here. It is saved only in this browser. For the real app, put both values at the top of the file.</p>
-  <div class="row end"><button class="btn pri">Connect</button></div></form></div>`; }
-function loadingNote(){ if(UI.loaded.size>=COLS.length+1) return ''; return `<div class="note">${UI.slow?'Data cannot be reached yet. It will appear when the connection returns.':'Loading data…'}</div>`; }
-
-/* ============ layer (modal + toast) ============ */
-function drawLayer(){
-  const L=document.getElementById('layer');
-  const m = UI.modal ? `<div class="ov" data-act="ovclose"><div class="modal" role="dialog" aria-modal="true">${UI.modal()}</div></div>` : '';
-  const t = UI.toast ? `<div class="toast ${UI.toast.err?'err':''}" role="status">${h(UI.toast.msg)}</div>` : '';
-  const ae=document.activeElement; const keepFocus = UI.modal && ae && L.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName);
-  if(keepFocus && !UI.modalDirty){ // only refresh toast
-    let te=L.querySelector('.toast'); if(te) te.remove(); if(t) L.insertAdjacentHTML('beforeend',t); return; }
-  UI.modalDirty=false;
-  L.innerHTML = m + t;
-}
-function openModal(fn){ UI.modal=fn; UI.modalDirty=true; drawLayer(); }
-function closeModal(){ UI.modal=null; UI.modalDirty=true; drawLayer(); }
-
-/* ============ event delegation ============ */
-const ACT = {}, FORM = {}, CHG = {};
-FORM.setupcfg = fd=>{ const url=(fd.url||'').trim().replace(/\/+$/,''), key=(fd.key||'').trim(); if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return toast('Project URL should look like https://xxxx.supabase.co',true); if(/^sb_secret_/i.test(key)) return toast('That is a secret key. Use the anon / publishable key instead.',true); if(key.length<30) return toast('Paste the full anon (publishable) key.',true); try{ const p=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); if(p.role==='service_role') return toast('That is the secret service_role key. Use the anon public key instead.',true); }catch(e){} ls.set('cp_sb_cfg',{url,key}); location.reload(); };
-document.addEventListener('click', e=>{
-  const t=e.target.closest('[data-act]'); if(!t) return;
-  if(t.dataset.act==='ovclose' && e.target!==t) return;
-  e.preventDefault(); const f=ACT[t.dataset.act]; if(f) Promise.resolve(f(t.dataset,t,e)).catch(err=>console.error(err));
-});
-document.addEventListener('submit', e=>{ const f=e.target.closest('form[data-form]'); if(!f) return; e.preventDefault(); const fn=FORM[f.dataset.form]; if(fn){ const fd=Object.fromEntries(new FormData(f).entries()); f.querySelectorAll('input[type=checkbox]').forEach(c=>{ if(c.name && !c.name.includes('[]')) fd[c.name]=c.checked; }); fd.__all = new FormData(f); fd.__btn = e.submitter?.value || ''; Promise.resolve(fn(fd,f)).catch(err=>console.error(err)); } });
-document.addEventListener('input', e=>{ const t=e.target; if(t.dataset.live){ UI.f[t.dataset.live]=t.value; schedule(); } });
-document.addEventListener('change', e=>{ const t=e.target; if(t.dataset.chg && CHG[t.dataset.chg]) CHG[t.dataset.chg](t.value,t); if(t.dataset.livesel){ UI.f[t.dataset.livesel]=t.value; render(); } });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape' && UI.modal) closeModal(); });
-
-ACT.ovclose = ()=>closeModal();
-ACT.close = ()=>closeModal();
-ACT.mode = d=>{ UI.mode=d.v; UI.acting=null; render(); };
-ACT.atab = d=>{ UI.aTab=d.v; UI.f={}; render(); window.scrollTo(0,0); };
-ACT.ptab = d=>{ UI.pTab=d.v; render(); window.scrollTo(0,0); };
-ACT.f = d=>{ UI.f[d.k]=d.v; render(); };
-
-/* =====================================================================
-   CUSTOMER / AGENT APP
-   ===================================================================== */
-const ICONS = {
-  home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-  shop:'<path d="M4 7h16l-1.5 12a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1zM8 7a4 4 0 0 1 8 0"/>',
-  cart:'<path d="M3 4h2l2.4 11h10.2L20 8H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2m8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>',
-  orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
-  user:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m-8 9a8 8 0 0 1 16 0"/>',
-  users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',
-  lead:'<path d="M4 5h16v11H8l-4 4z"/>',
-  coin:'<circle cx="12" cy="12" r="8"/><path d="M9 9h6M9 12h6M12 12l-3 4"/>'
-};
-const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
-
-function appView(){
-  let a=curAcc();
-  if(UI.sess && !a && UI.loaded.has('accounts')){ UI.sess=null; ls.set('cp_sess',null); }
-  let body, nav='';
-  if(!a){ body = (UI.authUser && !UI.isOwner) ? (UI.snap ? registerView(true) : `<div class="empty">Loading…</div>`) : UI.pTab==='register' ? registerView(false) : UI.pTab==='adminlogin' ? adminLoginView() : loginView(); }
-  else if(a.status==='suspended'){ body = statusScreen(a,'Your account is suspended','Contact the company to reactivate it.'); }
-  else if(a.status!=='approved'){ const m={pending:['Approval pending','We have your details. You will see prices and can order once the admin approves your account.'],on_hold:['Account on hold',a.statusReason||'The admin needs something from you before approval.'],rejected:['Application not approved',a.statusReason||'Contact the company for details.']}[a.status]||['Approval pending',''];
-    body = statusScreen(a,m[0],m[1]); }
-  else if(a.role==='agent'){ body=agentScreens(a); nav=agentNav(a); }
-  else { body=custScreens(a, a); nav=custNav(a); }
-  return `<div class="phone"><div class="scr">${loadingNote()}${UI.isOwner&&a?`<div class="note">Admin preview: you are viewing the app as <b>${h(accLabel(a))}</b>. <a href="#" data-act="logout">Switch user</a></div>`:''}${body}</div>${nav}</div>`;
-}
-function statusScreen(a,title,msg){
-  const s=set();
-  return `<div class="card stack"><div>${stPill(a.status)}</div><h1>${h(title)}</h1><p class="muted">${h(msg)}</p>
-  <div class="grid g2 small"><div><span class="muted">Name</span><br>${h(a.name)}</div><div><span class="muted">Business</span><br>${h(a.company||'—')}</div><div><span class="muted">Mobile</span><br>${h(a.mobile)}</div><div><span class="muted">Applied as</span><br>${h(ROLES[a.typeRequested]||'')}</div><div><span class="muted">City</span><br>${h(a.city||'')}</div><div><span class="muted">GST</span><br>${h(a.gstin||'—')}</div></div>
-  ${contactRow()}
-  <button class="btn" data-act="logout">Log out</button></div>`;
-}
-function contactRow(){ const ph=digits(set().salesPhone); if(!ph) return `<p class="small muted">The admin has not added a sales phone number yet.</p>`;
-  return `<div class="row"><a class="btn" href="https://wa.me/91${h(ph.slice(-10))}" target="_blank" rel="noopener">WhatsApp sales</a><span class="small muted">Sales: <b class="num">${h(set().salesPhone)}</b></span></div>`; }
-
-function loginView(){
-  const owner = UI.isOwner ? `<div class="card stack"><h3>Admin: open the app as any user</h3><p class="small muted">Only you see this. Pick an account to test what they see.</p>
-    ${vals(S.accounts).length? `<select id="as-user" data-chg="asuser"><option value="">Choose account…</option>${sortBy(vals(S.accounts),x=>x.role+accName(x)).map(x=>opt(x.id,`${accLabel(x)} · ${ROLES[x.role]||ROLES[x.typeRequested]} · ${(STATUSES[x.status]||[''])[0]}`)).join('')}</select>`:'<p class="small muted">No accounts yet.</p>'}</div>`:'';
-  return `<div class="stack" style="padding-top:12px"><div><h1>Mera App, Meri Pahchan</h1><p class="muted">Log in with your mobile number and PIN.</p></div>
-  <form class="card stack" data-form="login"><label>Mobile number<input id="lg-m" name="mobile" inputmode="numeric" maxlength="14" placeholder="10-digit mobile" required></label>
-  <label>PIN<input id="lg-p" name="pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits" required></label>
-  <button class="btn pri">Log in</button><p class="small muted">Forgot your PIN? Ask the admin to reset your login, then register again with the same mobile.</p></form>
-  <div class="card stack"><b>New here?</b><p class="small muted">Register as a dealer, distributor, retailer, carpenter, architect, designer, contractor, sales agent or individual buyer. The admin approves every account.</p><button class="btn" data-act="ptab" data-v="register">Register</button></div>
-  ${owner}${UI.isOwner?'':`<p class="small muted" style="text-align:center"><a href="#" data-act="ptab" data-v="adminlogin">Admin login</a></p>`}</div>`;
-}
-function adminLoginView(){ return `<div class="stack" style="padding-top:12px"><div class="between"><h1>Admin login</h1><button type="button" class="btn ghost" data-act="ptab" data-v="home">Back</button></div>
-  <form class="card stack" data-form="adminlogin"><label>Email<input id="al-e" name="email" type="email" autocomplete="username" required></label>
-  <label>Password<input id="al-p" name="password" type="password" autocomplete="current-password" required></label><button class="btn pri">Log in</button></form></div>`; }
-FORM.adminlogin = async fd=>{ const {data,error}=await sb.auth.signInWithPassword({email:fd.email.trim(),password:fd.password}); if(error) return toast(/invalid/i.test(error.message)?'Wrong email or password.':errText(error),true);
-  UI.authUser=data.user; const r=await sb.rpc('is_admin'); if(!r.data){ toast('This login is not an admin. Add it to app_admins in Supabase.',true); return signOut(); } UI.pTab='home'; await startAdmin(); };
-ACT.signout = ()=>signOut();
-CHG.asuser = v=>{ if(!v) return; UI.sess=v; UI.pTab='home'; UI.acting=null; render(); };
-FORM.login = async fd=>{
-  const m=digits(fd.mobile).slice(-10); if(m.length!==10) return toast('Enter your 10-digit mobile number.',true);
-  if(!PIN_RE.test(fd.pin||'')) return toast('PIN is 6 digits.',true);
-  const {data,error}=await sb.auth.signInWithPassword({email:loginEmail(m),password:pinPass(m,fd.pin)});
-  if(error) return toast(/invalid/i.test(error.message)?'Wrong mobile number or PIN. New here? Tap Register.':errText(error),true);
-  UI.authUser=data.user; UI.pTab='home'; await afterLogin(); render();
-};
-ACT.logout = ()=>{ if(UI.isOwner){ UI.sess=null; UI.acting=null; UI.pTab='home'; return render(); } signOut(); };
-
-function regFields(pre, byAgent, showPin){
-  pre=pre||{};
-  const types = byAgent ? CUST_ROLES : [...CUST_ROLES.slice(0,7),'agent','b2c'];
-  const sel = UI.f.regType || pre.typeRequested || 'dealer';
-  return `<div><div class="small muted b" style="margin-bottom:6px">I am a</div><div class="tiles">${types.map(t=>`<button type="button" class="tile ${sel===t?'on':''}" data-act="f" data-k="regType" data-v="${t}">${h(ROLES[t].replace(' (B2C)',''))}</button>`).join('')}</div></div>
-  <input type="hidden" name="type" value="${h(sel)}">
-  <div class="grid g2"><label>Full name<input id="rg-n" name="name" required value="${h(pre.name||'')}"></label>
-  <label>Business / company name<input id="rg-c" name="company" value="${h(pre.company||'')}"></label>
-  ${pre.lockMobile?`<input type="hidden" name="mobile" value="${h(pre.mobile)}"><label>Mobile number<input disabled value="${h(pre.mobile)}"></label>`:`<label>Mobile number<input id="rg-m" name="mobile" inputmode="numeric" maxlength="14" required value="${h(pre.mobile||'')}"></label>`}
-  ${showPin?`<label>Create a 6-digit PIN<input id="rg-p" name="pin" type="password" inputmode="numeric" maxlength="6" minlength="6" required placeholder="6 digits"></label>`:''}
-  <label>City<input id="rg-city" name="city" required value="${h(pre.city||'')}"></label>
-  <label>State<select id="rg-st" name="state">${STATES.map(s=>opt(s,s,pre.state||set().companyState||'Uttar Pradesh')).join('')}</select></label>
-  <label>Pincode<input id="rg-pin" name="pincode" inputmode="numeric" maxlength="6"></label>
-  <label>GST number (optional for individuals, carpenters)<input id="rg-g" name="gstin" maxlength="15" style="text-transform:uppercase"></label>
-  <label>PAN<input id="rg-pan" name="pan" maxlength="10" style="text-transform:uppercase"></label>
-  ${byAgent?'':`<label>Referred by agent ID<input id="rg-ag" name="agentCode" placeholder="e.g. SA1001"></label>`}</div>
-  <label>Shop / site address<textarea id="rg-ad" name="address"></textarea></label>
-  ${byAgent?`<label>Agent remarks<textarea id="rg-rm" name="remarks" placeholder="Shop size, brands they stock, potential">${h(pre.requirement||'')}</textarea></label>`:''}`;
-}
-function registerView(finish){
-  const mob = finish ? digits((UI.authUser?.email||'').split('@')[0]) : '';
-  return `<form class="stack" data-form="register"><div class="between"><h1>${finish?'Complete your registration':'Register'}</h1><button type="button" class="btn ghost" data-act="${finish?'logout':'ptab'}" data-v="home">${finish?'Log out':'Back to login'}</button></div>
-  <p class="small muted">Your account stays in <b>Pending</b> until the admin approves it. Prices are visible only after approval.${finish?'':' If the admin or your sales agent already added you, register with the same mobile and your account is linked.'}</p>
-  <div class="card stack">${regFields(finish?{mobile:mob,lockMobile:true}:null,false,!finish)}</div><button class="btn pri">Submit for approval</button></form>`;
-}
-const GST_RE=/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
-function regCheck(fd){
-  const m=digits(fd.mobile).slice(-10); if(m.length!==10) { toast('Enter a 10-digit mobile number.',true); return null; }
-  const g=(fd.gstin||'').toUpperCase().trim(); if(g && !GST_RE.test(g)) { toast('GST number format looks wrong (15 characters, e.g. 09ABCDE1234F1Z5).',true); return null; }
-  if(!(fd.name||'').trim()) { toast('Enter the name.',true); return null; }
-  return {m,g};
-}
-const regPayload = (fd,c) => ({type:fd.type,name:fd.name,company:fd.company||'',mobile:c.m,city:fd.city||'',state:fd.state||'',pincode:fd.pincode||'',address:fd.address||'',gstin:c.g,pan:fd.pan||'',agentCode:fd.agentCode||'',remarks:fd.remarks||''});
-// admin adds a user directly (they get a login when they register with this mobile)
-async function createAccount(fd, agent){
-  const c=regCheck(fd); if(!c) return null;
-  if(agent){ const r=await rpc('agent_register_customer',{p:{...regPayload(fd,c),leadId:UI.regPrefill?.leadId||''}}); if(r.error) return null; await loadSnap(); return r.data; }
-  if(vals(S.accounts).some(x=>digits(x.mobile).slice(-10)===c.m)) { toast('This mobile number is already registered.',true); return null; }
-  let agentId='';
-  if(fd.agentCode){ const ag=vals(S.accounts).find(x=>x.role==='agent' && (x.publicId||'').toUpperCase()===fd.agentCode.trim().toUpperCase()); if(ag) agentId=ag.id; }
-  const id=newId('accounts');
-  const doc={mobile:c.m,name:fd.name.trim(),company:(fd.company||'').trim(),typeRequested:fd.type,role:fd.type,status:'pending',city:fd.city||'',state:fd.state||'',pincode:fd.pincode||'',address:fd.address||'',gstin:c.g,pan:(fd.pan||'').toUpperCase(),agentId,remarks:fd.remarks||'',registeredBy:'admin',createdAt:new Date().toISOString(),perms:{},hiddenCats:[],discountPct:0,creditLimit:0,minOrder:0};
-  await put('accounts',id,doc); await audit('Registered', accName(doc), ROLES[fd.type]||'');
-  return id;
-}
-FORM.register = async fd=>{
-  const c=regCheck(fd); if(!c) return;
-  if(!UI.authUser){
-    if(!PIN_RE.test(fd.pin||'')) return toast('PIN must be 6 digits.',true);
-    let {data,error}=await sb.auth.signUp({email:loginEmail(c.m),password:pinPass(c.m,fd.pin)});
-    if(error && /already|registered|exists/i.test(error.message)){ ({data,error}=await sb.auth.signInWithPassword({email:loginEmail(c.m),password:pinPass(c.m,fd.pin)})); if(error) return toast('This mobile number is already registered. Log in, or ask the admin to reset your login.',true); }
-    else if(error) return toast(errText(error),true);
-    if(!data?.session) return toast('Sign-up needs "Confirm email" switched off in Supabase (Authentication > Providers > Email).',true);
-    UI.authUser=data.user;
-  }
-  const r=await rpc('register_account',{p:regPayload(fd,c)}); if(r.error) return;
-  UI.f={}; UI.pTab='home'; await loadSnap(); toast(curAcc()?.status==='approved'?'Welcome! Your account is linked.':'Submitted. The admin will review your account.'); render();
-};
-
-/* ---------- customer screens ---------- */
-function cartKey(a){ return a.id; }
-function cartOf(a){ return UI.cart[cartKey(a)] || {}; }
-function cartCount(a){ return Object.values(cartOf(a)).reduce((s,q)=>s+(+q||0),0); }
-function saveCart(){ ls.set('cp_cart',UI.cart); }
-function custNav(a){ const n=cartCount(a); const t=UI.pTab;
-  return `<nav class="bnav">${[['home','Home','home'],['shop','Shop','shop'],['cart','Cart'+(n?` (${n})`:''),'cart'],['orders','Orders','orders'],['account','Account','user']].map(([k,l,i])=>`<button data-act="ptab" data-v="${k}" class="${t===k?'on':''}">${ic(i)}${h(l)}</button>`).join('')}</nav>`; }
-function custScreens(a, buyer){
-  switch(UI.pTab){ case 'shop': return shopView(buyer); case 'cart': return cartView(buyer); case 'orders': return ordersView(buyer); case 'account': return accountView(buyer); case 'rates': return ratesView(buyer); default: return custHome(buyer); }
-}
-function activeSchemesFor(a){ const t=today(); return vals(S.schemes).filter(s=>s.active!==false && (!s.from||s.from<=t) && (!s.to||s.to>=t) && (!s.roles?.length||s.roles.includes(a.role)) && (!s.users?.length||s.users.includes(a.id))); }
-function custHome(a){
-  const disc = +a.discountPct>0 ? +a.discountPct : roleDisc(a.role);
-  const cats = sortBy(vals(S.categories).filter(c=>c.active!==false && !(a.hiddenCats||[]).includes(c.id)),c=>+c.sort||0);
-  const sch = activeSchemesFor(a);
-  const special = vals(S.rules).filter(r=>r.appliesTo==='user'&&r.appliesId===a.id&&r.scope==='product'&&ruleLive(r,1)).length;
-  return `<div class="hello"><div class="id">ID ${h(a.publicId||'—')} · ${h(ROLES[a.role])}</div><h2 style="color:inherit">Welcome, ${h(accName(a))}</h2>${disc>0?`<span class="disc">Your discount ${disc}%</span>`:''}</div>
-  ${sch.map(s=>`<div class="banner">${h(s.name)} · ${h(+s.pct||0)}% off ${h(s.scope==='all'?'everything':s.scope==='category'?catName(s.scopeId):s.scope==='brand'?brandName(s.scopeId):S.products[s.scopeId]?.name||'')}<small>${s.to?'Valid till '+h(fmtD(s.to)):''}${s.note?' · '+h(s.note):''}</small></div>`).join('')}
-  <div class="cats">${cats.map(c=>`<button class="cat" data-act="gocat" data-v="${h(c.id)}"><span class="sw"></span>${h(c.name)}</button>`).join('') || '<div class="empty" style="grid-column:1/-1">The admin has not added product categories yet.</div>'}</div>
-  <div class="grid g2"><button class="btn pri" data-act="ptab" data-v="shop">Shop now</button><button class="btn" data-act="ptab" data-v="orders">My orders</button>
-  ${perm(a,'seeRates')?`<button class="btn" data-act="ptab" data-v="rates">My special rates${special?` (${special})`:''}</button>`:''}<button class="btn" data-act="ptab" data-v="account">My account</button></div>
-  ${contactRow()}`;
-}
-ACT.gocat = d=>{ UI.f.cat=d.v; UI.pTab='shop'; render(); };
-function stockText(a,p){ const q=+p.stock||0; if(perm(a,'seeStock')) return q>0?`${q} in stock`:'Out of stock'; return q>0?'In stock':'Out of stock'; }
-function shopView(a){
-  const all=visibleProducts(a);
-  const cats=sortBy(vals(S.categories).filter(c=>c.active!==false && !(a.hiddenCats||[]).includes(c.id)),c=>+c.sort||0);
-  const q=(UI.f.q||'').toLowerCase(), cat=UI.f.cat||'', br=UI.f.br||'', th=UI.f.th||'';
-  let list=all.filter(p=>(!cat||p.categoryId===cat)&&(!br||p.brandId===br)&&(!th||String(p.thickness)===th)&&(!q||(`${p.name} ${p.code} ${brandName(p.brandId)} ${p.grade||''}`).toLowerCase().includes(q)));
-  const thick=[...new Set(all.filter(p=>!cat||p.categoryId===cat).map(p=>p.thickness).filter(Boolean))].sort((x,y)=>parseFloat(x)-parseFloat(y));
-  const sortMode=UI.f.sort||'';
-  if(sortMode==='lo') list.sort((x,y)=>priceFor(a,x).rate-priceFor(a,y).rate); else if(sortMode==='hi') list.sort((x,y)=>priceFor(a,y).rate-priceFor(a,x).rate); else list=sortBy(list,p=>catName(p.categoryId)+p.name);
-  const cart=cartOf(a); const showRate=perm(a,'seeRates')||a.role==='b2c';
-  const cc=cartCount(a);
-  return `${UI.acting?actingBar():''}${cc?`<button class="btn pri" data-act="ptab" data-v="cart" style="position:sticky;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:5">View cart · ${cc} item${cc>1?'s':''} →</button>`:''}<div class="between"><h1>Shop</h1><span class="small muted">${list.length} items · rates exclude GST</span></div>
-  <div class="tabs"><button class="tab ${!cat?'on':''}" data-act="f" data-k="cat" data-v="">All</button>${cats.map(c=>`<button class="tab ${cat===c.id?'on':''}" data-act="f" data-k="cat" data-v="${h(c.id)}">${h(c.name)}</button>`).join('')}</div>
-  <input id="shop-q" data-live="q" placeholder="Search name, code, brand" value="${h(UI.f.q||'')}">
-  <div class="grid g3"><select id="shop-br" data-livesel="br"><option value="">All brands</option>${sortBy(vals(S.brands),b=>b.name).map(b=>opt(b.id,b.name,br)).join('')}</select>
-  <select id="shop-th" data-livesel="th"><option value="">Any thickness</option>${thick.map(t=>opt(t,t+' mm',th)).join('')}</select>
-  <select id="shop-so" data-livesel="sort">${opt('','Sort: category',sortMode)}${opt('lo','Price: low to high',sortMode)}${opt('hi','Price: high to low',sortMode)}</select></div>
-  ${list.map(p=>{ const pr=priceFor(a,p,Math.max(1,+cart[p.id]||1)); const out=(+p.stock||0)<=0; return `<div class="card prod">
-    <div class="between" style="align-items:flex-start"><div style="min-width:0"><div class="nm">${h(p.name)}</div><div class="small muted">${h(p.code)} · ${h(brandName(p.brandId))}${p.grade?' · '+h(p.grade):''}${p.thickness?' · '+h(p.thickness)+' mm':''}${p.size?' · '+h(p.size):''}</div></div>${pill(stockText(a,p), out?'p-bad':'p-ok')}</div>
-    ${showRate?`<div class="row" style="align-items:baseline"><span class="rate">${inr(pr.rate)}</span><span class="small muted">/ ${h(p.unit||'pc')}</span>${pr.mrp>pr.rate?`<span class="strike small num">MRP ${inr(pr.mrp)}</span><span class="pill p-ok">Save ${pr.save}%</span>`:''}</div><div class="small muted">${h(pr.label)} · GST ${h(p.gst||18)}%</div>`:`<div class="small muted">Rates are shown after the admin enables them for you.</div>`}
-    <div class="between"><div class="step"><button data-act="qty" data-p="${h(p.id)}" data-d="-1" aria-label="Less">−</button><input id="q-${h(p.id)}" value="${+cart[p.id]||0}" inputmode="numeric" data-chg="setqty" data-p="${h(p.id)}" aria-label="Quantity"><button data-act="qty" data-p="${h(p.id)}" data-d="1" aria-label="More">+</button></div>
-    ${+cart[p.id]?`<span class="small b" style="color:var(--ok)">In cart</span>`:''}</div></div>`; }).join('') || `<div class="empty">No products match. ${all.length?'Clear the filters.':'The admin has not added products yet.'}</div>`}`;
-}
-function buyerForCart(){ const a=curAcc(); if(a?.role==='agent' && UI.acting) return S.accounts[UI.acting]; return a; }
-ACT.qty = d=>{ const b=buyerForCart(); if(!b) return; const k=cartKey(b); const c=UI.cart[k]=UI.cart[k]||{}; c[d.p]=Math.max(0,(+c[d.p]||0)+ +d.d); if(!c[d.p]) delete c[d.p]; saveCart(); render(); };
-CHG.setqty = (v,t)=>{ const b=buyerForCart(); if(!b) return; const k=cartKey(b); const c=UI.cart[k]=UI.cart[k]||{}; const q=Math.max(0,parseInt(v)||0); if(q) c[t.dataset.p]=q; else delete c[t.dataset.p]; saveCart(); schedule(); };
-function cartLines(a){ return Object.entries(cartOf(a)).map(([pid,q])=>{ const p=S.products[pid]; if(!p||p.active===false) return null; const pr=priceFor(a,p,q); return {p,qty:+q,pr}; }).filter(Boolean); }
-function payOptions(a){ const o=['online','advance']; if(perm(a,'credit') && +a.creditLimit>0) o.push('credit'); if(a.role!=='b2c') o.push('offline'); return o; }
-function cartView(a){
-  const lines=cartLines(a); const me=curAcc(); const isAgent=me?.role==='agent';
-  if(!lines.length) return `${UI.acting?actingBar():''}<h1>Cart</h1><div class="empty">Your cart is empty. <a href="#" data-act="ptab" data-v="shop">Go to shop</a></div>`;
-  const items=lines.map(l=>({rate:l.pr.rate,qty:l.qty,gst:+l.p.gst||18})); const t=orderTotals(items); const sp=gstSplit(a,t.subtotal,t.gst);
-  const out=outstanding(a.id); const canOrder = isAgent ? perm(me,'agentOrder') && set().agentsCanOrder!==false : perm(a,'order');
-  const canQuote = isAgent ? true : perm(a,'quote');
-  const b2cReq = a.role==='b2c' && !set().b2cDirect;
-  return `${UI.acting?actingBar():''}<h1>Cart</h1>
-  <div class="tablewrap"><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th></th></tr></thead><tbody>
-  ${lines.map(l=>`<tr><td><b>${h(l.p.name)}</b><div class="small muted">${h(l.pr.label)}</div></td><td class="n">${l.qty}</td><td class="n">${inr(l.pr.rate)}</td><td class="n">${inr(l.pr.rate*l.qty)}</td><td><button class="btn sm ghost" data-act="rmcart" data-p="${h(l.p.id)}" aria-label="Remove">✕</button></td></tr>`).join('')}
-  </tbody></table></div>
-  <div class="card stack small"><div class="between"><span>Taxable value</span><b class="num">${inr(t.subtotal)}</b></div>
-  ${sp.igst!==undefined?`<div class="between"><span>IGST</span><span class="num">${inr(sp.igst)}</span></div>`:`<div class="between"><span>CGST</span><span class="num">${inr(sp.cgst)}</span></div><div class="between"><span>SGST</span><span class="num">${inr(sp.sgst)}</span></div>`}
-  <div class="between" style="font-size:15px"><b>Total</b><b class="num">${inr(t.total)}</b></div>
-  ${+a.minOrder>0?`<div class="muted">Minimum order value: ${inr(a.minOrder)}</div>`:''}
-  ${+a.creditLimit>0?`<div class="muted">Credit limit ${inr(a.creditLimit)} · outstanding ${inr(out)}</div>`:''}</div>
-  <form class="card stack" data-form="checkout">
-  <label>Delivery address<textarea id="co-ad" name="address">${h(a.address||'')}</textarea></label>
-  <label>Payment<select id="co-pay" name="pay">${payOptions(a).map(k=>opt(k,PAYMODES[k])).join('')}</select></label>
-  <label>Note for the order desk<input id="co-note" name="note" placeholder="Delivery time, site contact…"></label>
-  <div class="row">${canOrder?`<button class="btn pri" name="kind" value="order">${b2cReq?'Send order request':'Place order'}</button>`:''}${canQuote?`<button class="btn" name="kind" value="quote">Request quotation</button>`:''}</div>
-  ${!canOrder&&!canQuote?'<div class="note">Ordering is not switched on for this account. Contact sales.</div>':''}
-  <p class="small muted">Rates are checked again when the order is saved. The admin confirms every order${perm(a,'autoConfirm')?' (yours are auto-confirmed)':''}.</p></form>`;
-}
-ACT.rmcart = d=>{ const b=buyerForCart(); const c=UI.cart[cartKey(b)]||{}; delete c[d.p]; saveCart(); render(); };
-FORM.checkout = async (fd,form)=>{
-  const kind = fd.__btn==='quote' ? 'quote' : 'order';
-  const me=curAcc(); const a=buyerForCart(); const lines=cartLines(a); if(!lines.length) return;
-  if(a.status!=='approved') return toast('This account is not approved.',true);
-  const items=lines.map(l=>({productId:l.p.id,name:l.p.name,code:l.p.code,hsn:l.p.hsn||'',unit:l.p.unit||'pc',categoryId:l.p.categoryId,brandId:l.p.brandId,qty:l.qty,rate:l.pr.rate,mrp:l.pr.mrp,base:l.pr.base,gst:+l.p.gst||18,rule:l.pr.label}));
-  const t=orderTotals(items);
-  if(kind==='order'){
-    if(+a.minOrder>0 && t.subtotal<+a.minOrder) return toast(`Minimum order value is ${inr(a.minOrder)}.`,true);
-    if(fd.pay==='credit' && outstanding(a.id)+t.total>+a.creditLimit) return toast(`Credit limit exceeded: outstanding ${inr(outstanding(a.id))} + this order is above ${inr(a.creditLimit)}. Choose another payment option.`,true);
-  }
-  if(!UI.isOwner){
-    const r=await rpc('place_order',{p_account:a.id,p_kind:kind,p_items:lines.map(l=>({productId:l.p.id,qty:l.qty})),p_pay:fd.pay,p_address:fd.address||'',p_note:fd.note||''}); if(r.error) return;
-    UI.cart[cartKey(a)]={}; saveCart(); await loadSnap();
-    toast(kind==='quote'?'Quotation requested. The admin will send rates.':r.data.status==='Confirmed'?'Order confirmed.':'Order placed. Waiting for admin confirmation.');
-    UI.pTab = me.role==='agent' ? 'agorders' : 'orders'; return render();
-  }
-  const auto = kind==='order' && perm(a,'autoConfirm');
-  const st = kind==='quote' ? 'Requested' : auto ? 'Confirmed' : 'Placed';
-  const id=newId('orders'); const now=new Date().toISOString();
-  const doc={kind,orderNo:orderNo(kind),customerId:a.id,placedBy:me.id,agentId:a.agentId||'',items,...t,status:st,payMode:fd.pay,address:fd.address||'',note:fd.note||'',createdAt:now,history:[{s:st,at:now,by:accLabel(me)}],payments:[],request:a.role==='b2c'&&!set().b2cDirect};
-  await put('orders',id,doc); await audit(kind==='quote'?'Quotation requested':'Order placed', doc.orderNo, `${accLabel(a)} · ${inr(t.total)}${me.id!==a.id?' · by '+accLabel(me):''}`);
-  UI.cart[cartKey(a)]={}; saveCart(); toast(kind==='quote'?'Quotation requested. The admin will send rates.':auto?'Order confirmed.':'Order placed. Waiting for admin confirmation.');
-  UI.pTab = me.role==='agent' ? 'agorders' : 'orders'; render();
-};
-function timeline(o){ if(o.status==='Cancelled') return `<div class="timeline"><span class="cur">Cancelled</span></div>`; const i=ORDER_FLOW.indexOf(o.status); return `<div class="timeline">${ORDER_FLOW.map((s,j)=>`<span class="${j<i?'on':j===i?'cur':''}">${s}</span>`).join('')}</div>`; }
-function quoteState(o){ if(o.status==='Sent' && o.validUntil && o.validUntil<today()) return 'Expired'; return o.status; }
-function orderCard(o, a, forAgent){
-  const qs = o.kind==='quote' ? quoteState(o) : o.status;
-  return `<div class="card stack"><div class="between"><div><b class="num">${h(o.orderNo)}</b> ${pill(o.kind==='quote'?'Quote: '+qs:(o.request?'Request: ':'')+qs, ORDER_PILL[qs]||'p-mute')}</div><b class="num">${inr(o.total)}</b></div>
-  <div class="small muted">${fmtDT(o.createdAt)} · ${o.items.length} item${o.items.length>1?'s':''}${forAgent?' · '+h(accLabel(S.accounts[o.customerId])):''}</div>
-  ${o.kind==='order'?timeline(o):''}
-  <details><summary class="small b" style="cursor:pointer">Items</summary><div class="small stack" style="gap:4px;margin-top:6px">${o.items.map(i=>`<div class="between"><span>${h(i.name)} × ${i.qty}</span><span class="num">${inr(i.rate)} · ${inr(i.rate*i.qty)}</span></div>`).join('')}</div></details>
-  ${o.vehicleNo?`<div class="small">Vehicle ${h(o.vehicleNo)}${o.lrNo?' · LR '+h(o.lrNo):''}</div>`:''}
-  ${o.kind==='order'&&o.status!=='Placed'&&o.status!=='Cancelled'?`<div class="small">Paid ${inr(paidOf(o))} · Due <b>${inr(dueOf(o))}</b></div>`:''}
-  <div class="row">${o.kind==='order'&&['Dispatched','Delivered'].includes(o.status)?`<button class="btn sm" data-act="invoice" data-o="${h(o.id)}">Invoice</button>`:''}
-  ${o.kind==='order'?`<button class="btn sm" data-act="repeat" data-o="${h(o.id)}">Repeat order</button>`:''}
-  ${o.kind==='quote'&&qs==='Sent'?`<button class="btn sm pri" data-act="convq" data-o="${h(o.id)}">Convert to order</button><span class="small muted">Valid till ${h(fmtD(o.validUntil))}</span>`:''}
-  ${o.status==='Placed'||o.status==='Requested'?`<button class="btn sm bad" data-act="custcancel" data-o="${h(o.id)}">Cancel</button>`:''}</div></div>`;
-}
-function ordersView(a){
-  const tab=UI.f.otab||'active'; const all=ordersOf(a.id);
-  const L={active:all.filter(o=>o.kind==='order'&&!['Delivered','Cancelled'].includes(o.status)),delivered:all.filter(o=>o.kind==='order'&&o.status==='Delivered'),cancelled:all.filter(o=>o.kind==='order'&&o.status==='Cancelled'),quotes:all.filter(o=>o.kind==='quote')};
-  return `<h1>My orders</h1><div class="tabs">${[['active','Active'],['delivered','Delivered'],['cancelled','Cancelled'],['quotes','Quotations']].map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-act="f" data-k="otab" data-v="${k}">${l} (${L[k].length})</button>`).join('')}</div>
-  ${L[tab].map(o=>orderCard(o,a)).join('') || '<div class="empty">Nothing here yet.</div>'}`;
-}
-ACT.repeat = d=>{ const o=S.orders[d.o]; const b=S.accounts[o.customerId]; const k=cartKey(b); const c=UI.cart[k]=UI.cart[k]||{}; o.items.forEach(i=>{ if(S.products[i.productId]) c[i.productId]=(+c[i.productId]||0)+i.qty; }); saveCart(); if(curAcc()?.role==='agent') UI.acting=b.id; UI.pTab='cart'; toast('Items added to cart at today\'s rates.'); render(); };
-ACT.custcancel = async d=>{ const o=S.orders[d.o]; if(!UI.isOwner){ const r=await rpc('cancel_order',{p_order:o.id}); if(r.error) return; await loadSnap(); return toast('Cancelled.'); } const now=new Date().toISOString(); await upd('orders',o.id,{status:'Cancelled',history:[...(o.history||[]),{s:'Cancelled',at:now,by:accLabel(curAcc())}]}); await audit('Cancelled by customer',o.orderNo,''); toast('Cancelled.'); };
-ACT.convq = async d=>{ const q=S.orders[d.o]; const a=S.accounts[q.customerId]; const me=curAcc();
-  if(!UI.isOwner){ const r=await rpc('convert_quote',{p_order:q.id}); if(r.error) return; await loadSnap(); toast('Order placed from quotation.'); UI.f.otab='active'; return render(); }
-  if(quoteState(q)!=='Sent') return toast('This quotation is no longer valid.',true);
-  const id=newId('orders'); const now=new Date().toISOString(); const st=perm(a,'autoConfirm')?'Confirmed':'Placed';
-  const {id:_x,validUntil:_v,convertedTo:_c,...qb}=q; await put('orders',id,{...qb,kind:'order',orderNo:orderNo('order'),status:st,createdAt:now,history:[{s:st,at:now,by:accLabel(me),note:'From quote '+q.orderNo}],payments:[],fromQuote:q.id});
-  await upd('orders',q.id,{status:'Converted',convertedTo:id}); await audit('Quote converted',q.orderNo,'');
-  toast('Order placed from quotation.'); UI.f.otab='active'; render(); };
-function ratesView(a){
-  const rs=vals(S.rules).filter(r=>r.appliesTo==='user'&&r.appliesId===a.id&&ruleLive(r,1));
-  return `<div class="between"><h1>My special rates</h1><button class="btn ghost" data-act="ptab" data-v="home">Back</button></div>
-  ${rs.length?`<div class="tablewrap"><table><thead><tr><th>Applies to</th><th class="n">Rate / discount</th><th>Valid till</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${h(scopeLabel(r))}</td><td class="n">${h(ruleValLabel(r))}</td><td>${r.to?h(fmtD(r.to)):'No end date'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No personal rates yet. Your rates come from your account discount.</div>'}`;
-}
-function accountView(a){
-  const ag=S.accounts[a.agentId]; const os=ordersOf(a.id).filter(isLiveOrder);
-  const pays=os.flatMap(o=>(o.payments||[]).map(p=>({...p,orderNo:o.orderNo})));
-  return `<h1>My account</h1><div class="card stack small"><div class="between"><b style="font-size:15px">${h(accName(a))}</b>${stPill(a.status)}</div>
-  <div class="grid g2"><div><span class="muted">ID</span><br><b>${h(a.publicId||'—')}</b></div><div><span class="muted">Type</span><br>${h(ROLES[a.role])}</div><div><span class="muted">Mobile</span><br>${h(a.mobile)}</div><div><span class="muted">GST</span><br>${h(a.gstin||'—')}</div><div><span class="muted">City</span><br>${h(a.city)}, ${h(a.state)}</div><div><span class="muted">Your sales agent</span><br>${ag?h(accLabel(ag))+'<br>'+h(ag.mobile):'—'}</div></div></div>
-  <div class="grid g2"><div class="card kpi"><span class="l">Outstanding</span><span class="v">${inr(outstanding(a.id))}</span></div><div class="card kpi"><span class="l">Credit limit</span><span class="v">${+a.creditLimit?inr(a.creditLimit):'—'}</span></div></div>
-  <h3>Ledger</h3>${os.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Entry</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>
-  ${sortBy([...os.filter(o=>o.status!=='Placed').map(o=>({at:o.createdAt,t:'Order '+o.orderNo,d:o.total})),...pays.map(p=>({at:p.at,t:'Payment '+(p.mode||'')+' · '+p.orderNo,c:p.amount}))],x=>x.at).map(x=>`<tr><td>${fmtD(x.at)}</td><td>${h(x.t)}</td><td class="n">${x.d?inr(x.d):''}</td><td class="n">${x.c?inr(x.c):''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No entries yet.</div>'}
-  ${contactRow()}<button class="btn" data-act="logout">Log out</button>`;
-}
-
-/* ---------- agent screens ---------- */
-function agentNav(a){ const t=UI.pTab; const canO=perm(a,'agentOrder')&&set().agentsCanOrder!==false;
-  const items=[['home','Home','home'],['customers','Customers','users'],['leads','Leads','lead']]; if(canO) items.push(['agorders','Orders','orders']); items.push(['comm','Earnings','coin']);
-  return `<nav class="bnav">${items.map(([k,l,i])=>`<button data-act="ptab" data-v="${k}" class="${t===k||(k==='agorders'&&['shop','cart'].includes(t))?'on':''}">${ic(i)}${h(l)}</button>`).join('')}</nav>`; }
-function myCustomers(a){ return vals(S.accounts).filter(x=>x.agentId===a.id && x.role!=='agent'); }
-function actingBar(){ const c=S.accounts[UI.acting]; return `<div class="note">Ordering for <b>${h(accLabel(c))}</b> at their rates. <a href="#" data-act="stopacting">Change customer</a></div>`; }
-ACT.stopacting = ()=>{ UI.acting=null; UI.pTab='agorders'; render(); };
-function agentScreens(a){
-  const t=UI.pTab;
-  if((t==='shop'||t==='cart') && UI.acting && S.accounts[UI.acting]?.agentId===a.id) return t==='shop'?shopView(S.accounts[UI.acting]):cartView(S.accounts[UI.acting]);
-  if(t==='customers') return agCustomers(a); if(t==='custd') return agCustDetail(a); if(t==='reg') return agRegister(a); if(t==='leads') return agLeads(a); if(t==='agorders') return agOrders(a); if(t==='comm') return agComm(a);
-  return agHome(a);
-}
-function agHome(a){
-  const mk=monthKey(); const m=agentMonth(a.id,mk); const cs=myCustomers(a); const pend=cs.filter(c=>c.status==='pending'||c.status==='on_hold').length;
-  const pc = m.target? Math.min(100,Math.round(m.delivered/m.target*100)) : 0;
-  return `<div class="hello"><div class="id">ID ${h(a.publicId||'—')} · Sales Agent</div><h2 style="color:inherit">${h(a.name)}</h2><span class="small" style="opacity:.85">${new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</span></div>
-  <div class="grid g2"><div class="card kpi"><span class="l">Sales this month</span><span class="v">${inr(m.sales)}</span></div><div class="card kpi"><span class="l">Target</span><span class="v">${m.target?inr(m.target):'Not set'}</span></div>
-  <div class="card kpi"><span class="l">Commission earned</span><span class="v">${inr(m.comm.Earned+m.comm.Paid)}</span></div><div class="card kpi"><span class="l">Commission pending</span><span class="v">${inr(m.comm.Pending)}</span></div></div>
-  ${m.target?`<div class="card stack"><div class="between small"><b>Delivered vs target</b><span class="num">${pc}%</span></div><div class="bar"><i style="width:${pc}%"></i></div>${m.bonus?`<div class="small" style="color:var(--ok)">Bonus unlocked: ${inr(m.bonus)}</div>`:''}</div>`:''}
-  <div class="grid g2"><div class="card kpi"><span class="l">My customers</span><span class="v">${cs.filter(c=>c.status==='approved').length}</span></div><div class="card kpi"><span class="l">Awaiting approval</span><span class="v">${pend}</span></div></div>
-  <div class="grid g2">${perm(a,'register')?`<button class="btn pri" data-act="ptab" data-v="reg">Register customer</button>`:''}<button class="btn" data-act="ptab" data-v="leads">Add lead</button></div>`;
-}
-function agCustomers(a){
-  const q=(UI.f.cq||'').toLowerCase(); const cs=sortBy(myCustomers(a),c=>accName(c)).filter(c=>!q||`${accLabel(c)} ${c.city} ${c.mobile}`.toLowerCase().includes(q));
-  return `<div class="between"><h1>My customers</h1>${perm(a,'register')?`<button class="btn pri sm" data-act="ptab" data-v="reg">Register</button>`:''}</div>
-  <input id="ag-cq" data-live="cq" placeholder="Search name, ID, city" value="${h(UI.f.cq||'')}">
-  ${cs.map(c=>{ const last=ordersOf(c.id).find(o=>o.kind==='order'); return `<button class="card" style="text-align:left;cursor:pointer" data-act="agcust" data-v="${h(c.id)}"><div class="between"><b>${h(accLabel(c))}</b>${stPill(c.status)}</div><div class="small muted">${h(ROLES[c.role])} · ${h(c.city)} · last order ${last?fmtD(last.createdAt):'none'} · due ${inr(outstanding(c.id))}</div></button>`; }).join('') || '<div class="empty">No customers mapped to you yet.</div>'}`;
-}
-ACT.agcust = d=>{ UI.f.cust=d.v; UI.pTab='custd'; render(); };
-function agCustDetail(a){
-  const c=S.accounts[UI.f.cust]; if(!c||c.agentId!==a.id) return agCustomers(a);
-  const rs=vals(S.rules).filter(r=>r.appliesTo==='user'&&r.appliesId===c.id&&ruleLive(r,1)); const canO=perm(a,'agentOrder')&&set().agentsCanOrder!==false&&c.status==='approved';
-  return `<div class="between"><h1>${h(accName(c))}</h1><button class="btn ghost" data-act="ptab" data-v="customers">Back</button></div>
-  <div class="card stack small"><div class="between"><b>${h(c.publicId||'No ID yet')}</b>${stPill(c.status)}</div><div>${h(ROLES[c.role])} · ${h(c.city)}, ${h(c.state)}</div><div>Mobile <b class="num">${h(c.mobile)}</b> · <a href="https://wa.me/91${h(digits(c.mobile).slice(-10))}" target="_blank" rel="noopener">WhatsApp</a></div><div>Outstanding <b>${inr(outstanding(c.id))}</b></div></div>
-  ${canO?`<button class="btn pri" data-act="actfor" data-v="${h(c.id)}">Take order for this customer</button>`:''}
-  <h3>Special rates (view only)</h3>${rs.length?`<div class="tablewrap"><table><tbody>${rs.map(r=>`<tr><td>${h(scopeLabel(r))}</td><td class="n">${h(ruleValLabel(r))}</td></tr>`).join('')}</tbody></table></div>`:`<div class="small muted">None. Account discount: ${+c.discountPct||roleDisc(c.role)}%</div>`}
-  <h3>Orders</h3>${ordersOf(c.id).slice(0,10).map(o=>orderCard(o,c,false)).join('')||'<div class="empty">No orders yet.</div>'}`;
-}
-ACT.actfor = d=>{ UI.acting=d.v; UI.pTab='shop'; UI.f.cat=''; render(); };
-function agRegister(a){ const pre=UI.regPrefill;
-  return `<form class="stack" data-form="agreg"><div class="between"><h1>Register customer</h1><button type="button" class="btn ghost" data-act="ptab" data-v="customers">Back</button></div>
-  <p class="small muted">The customer goes to <b>Pending</b> and is mapped to you. The admin approves and sets their rates. Tell the customer to open the app, tap Register and use this same mobile number to create their own PIN; their account links automatically.</p>
-  <div class="card stack">${regFields(pre,true)}</div><button class="btn pri">Submit for approval</button></form>`; }
-FORM.agreg = async fd=>{ const a=curAcc(); if(!perm(a,'register')) return toast('Registering customers is switched off for you.',true); const id=await createAccount(fd,a); if(!id) return;
-  UI.regPrefill=null; UI.f={}; UI.pTab='customers'; toast('Customer submitted for approval.'); render(); };
-const LEAD_ST=['New','Contacted','Interested','Converted','Lost'];
-function agLeads(a){
-  const ls_=sortBy(vals(S.leads).filter(l=>l.agentId===a.id),l=>l.followUp||'9999');
-  return `<h1>Leads</h1><form class="card stack" data-form="lead"><div class="grid g2"><label>Name<input id="ld-n" name="name" required></label><label>Mobile<input id="ld-m" name="mobile" inputmode="numeric"></label><label>City<input id="ld-c" name="city"></label><label>Follow-up date<input id="ld-f" type="date" name="followUp"></label></div><label>Requirement<input id="ld-r" name="requirement" placeholder="e.g. 200 sheets 18 mm BWP for a hotel site"></label><button class="btn pri">Add lead</button></form>
-  ${ls_.map(l=>`<div class="card stack"><div class="between"><b>${h(l.name)}</b>${pill(l.status,l.status==='Converted'?'p-ok':l.status==='Lost'?'p-bad':l.status==='Interested'?'p-acc':'p-info')}</div><div class="small muted">${h(l.mobile||'')} · ${h(l.city||'')}${l.followUp?' · follow up '+h(fmtD(l.followUp)):''}</div>${l.requirement?`<div class="small">${h(l.requirement)}</div>`:''}
-  <div class="row"><select id="lst-${h(l.id)}" data-chg="leadst" data-id="${h(l.id)}" style="width:auto">${LEAD_ST.map(s=>opt(s,s,l.status)).join('')}</select>${l.status!=='Converted'&&perm(a,'register')?`<button class="btn sm" data-act="convlead" data-id="${h(l.id)}">Convert to customer</button>`:''}</div></div>`).join('')||'<div class="empty">No leads yet. Add your first above.</div>'}`;
-}
-FORM.lead = async (fd,f)=>{ const a=curAcc(); await put('leads',newId('leads'),{agentId:a.id,name:fd.name,mobile:digits(fd.mobile),city:fd.city,requirement:fd.requirement,followUp:fd.followUp||'',status:'New',createdAt:new Date().toISOString()}); f.reset(); toast('Lead added.'); };
-CHG.leadst = async (v,t)=>{ await upd('leads',t.dataset.id,{status:v}); };
-ACT.convlead = d=>{ const l=S.leads[d.id]; UI.regPrefill={name:l.name,mobile:l.mobile,city:l.city,requirement:l.requirement,leadId:l.id}; UI.pTab='reg'; render(); };
-function agOrders(a){
-  const cs=myCustomers(a).filter(c=>c.status==='approved'); const os=sortBy(vals(S.orders).filter(o=>o.agentId===a.id||o.placedBy===a.id),o=>o.createdAt).reverse();
-  return `<h1>Orders</h1><div class="card stack"><b>Take an order</b><select id="ag-pick" data-chg="actfor"><option value="">Choose customer…</option>${sortBy(cs,accName).map(c=>opt(c.id,accLabel(c))).join('')}</select>${!cs.length?'<span class="small muted">You need an approved customer first.</span>':''}</div>
-  <h3>Recent orders of my customers</h3>${os.slice(0,30).map(o=>orderCard(o,null,true)).join('')||'<div class="empty">No orders yet.</div>'}`;
-}
-CHG.actfor = v=>{ if(v){ UI.acting=v; UI.pTab='shop'; UI.f.cat=''; render(); } };
-function agComm(a){
-  const months=[...new Set(vals(S.orders).filter(o=>o.agentId===a.id).map(o=>monthKey(o.createdAt)))].sort().reverse(); if(!months.includes(monthKey())) months.unshift(monthKey());
-  const mk=UI.f.cm||months[0]; const m=agentMonth(a.id,mk);
-  const os=sortBy(vals(S.orders).filter(o=>o.agentId===a.id&&o.kind==='order'&&monthKey(o.createdAt)===mk),o=>o.createdAt).reverse();
-  return `<h1>Earnings</h1><select id="ag-cm" data-livesel="cm">${months.map(x=>opt(x,new Date(x+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'}),mk)).join('')}</select>
-  <div class="grid g3"><div class="card kpi"><span class="l">Pending</span><span class="v">${inr(m.comm.Pending)}</span></div><div class="card kpi"><span class="l">Earned</span><span class="v">${inr(m.comm.Earned)}</span></div><div class="card kpi"><span class="l">Paid</span><span class="v">${inr(m.comm.Paid)}</span></div></div>
-  <div class="card small stack"><div class="between"><span>Delivered sales</span><b>${inr(m.delivered)}</b></div><div class="between"><span>Target</span><b>${m.target?inr(m.target):'Not set'}</b></div><div class="between"><span>Target bonus</span><b>${inr(m.bonus)}</b></div></div>
-  <p class="small muted">Commission is earned when an order is delivered and fully paid. Cancelled orders reverse it.</p>
-  ${os.length?`<div class="tablewrap"><table><thead><tr><th>Order</th><th>Customer</th><th class="n">Value</th><th class="n">Commission</th><th>Status</th></tr></thead><tbody>${os.map(o=>{const c=commOf(o);return `<tr><td class="num">${h(o.orderNo)}</td><td>${h(accName(S.accounts[o.customerId]))}</td><td class="n">${inr(o.subtotal)}</td><td class="n">${inr(c.amount)}</td><td>${pill(c.status,{Pending:'p-warn',Earned:'p-info',Paid:'p-ok',Reversed:'p-bad'}[c.status])}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No orders this month.</div>'}`;
-}
-
-/* ---------- invoice ---------- */
-function invoiceHtml(o){
-  const a=S.accounts[o.customerId]||{}; const s=set(); const inter = a.state && a.state!==(s.companyState||'Uttar Pradesh');
-  let tx=0,gt=0; const rows=o.items.map(i=>{ const t=r2(i.rate*i.qty), g=r2(t*i.gst/100); tx+=t; gt+=g; return `<tr><td>${h(i.name)}<div class="small muted">${h(i.code||'')}</div></td><td>${h(i.hsn||'')}</td><td class="n">${i.qty} ${h(i.unit||'')}</td><td class="n">${inr(i.rate)}</td><td class="n">${inr(t)}</td><td class="n">${i.gst}%</td><td class="n">${inr(g)}</td></tr>`; }).join('');
-  return `<div class="inv stack"><div class="between" style="align-items:flex-start"><div><h2>${h(s.companyName||'ChetanPro')}</h2><div>${h(s.companyAddress||'')}</div><div>GSTIN ${h(s.companyGstin||'not set')} · ${h(s.companyState||'Uttar Pradesh')}</div></div><div style="text-align:right"><b>TAX INVOICE</b><div>No. ${h(o.invoiceNo||('INV-'+o.orderNo.slice(3)))}</div><div>Date ${fmtD(o.dispatchedAt||o.createdAt)}</div><div>Order ${h(o.orderNo)}</div></div></div>
-  <div class="card small"><b>Bill to</b><div>${h(accName(a))} ${a.publicId?'('+h(a.publicId)+')':''}</div><div>${h(o.address||a.address||'')}</div><div>${h(a.city||'')}, ${h(a.state||'')}</div><div>GSTIN ${h(a.gstin||'Unregistered')}</div></div>
-  <div class="tablewrap"><table><thead><tr><th>Item</th><th>HSN</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Tax</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="card small stack" style="align-self:flex-end;min-width:240px"><div class="between"><span>Taxable value</span><span class="num">${inr(tx)}</span></div>${inter?`<div class="between"><span>IGST</span><span class="num">${inr(gt)}</span></div>`:`<div class="between"><span>CGST</span><span class="num">${inr(gt/2)}</span></div><div class="between"><span>SGST</span><span class="num">${inr(gt/2)}</span></div>`}<div class="between"><b>Grand total</b><b class="num">${inr(tx+gt)}</b></div></div>
-  ${o.vehicleNo?`<div class="small">Vehicle ${h(o.vehicleNo)} · LR ${h(o.lrNo||'')}</div>`:''}</div>`;
-}
-ACT.invoice = d=>{ const o=S.orders[d.o]; openModal(()=>`${invoiceHtml(o)}<div class="row end"><button class="btn" data-act="dlinv" data-o="${h(o.id)}">Download</button><button class="btn pri" data-act="close">Close</button></div>`); };
-ACT.dlinv = async d=>{ const o=S.orders[d.o]; const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${h(o.orderNo)}</title><style>${css}</style></head><body style="padding:24px">${invoiceHtml(o)}</body></html>`;
-  await download(`invoice-${o.orderNo}.html`, html, 'text/html'); };
-async function download(filename, text, type){ try{ const u=URL.createObjectURL(new Blob([text],{type})); const l=document.createElement('a'); l.href=u; l.download=filename; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),3000); }catch(e){ toast('Download did not complete.',true); } }
-
-/* =====================================================================
-   ADMIN PANEL
-   ===================================================================== */
-const ATABS=[['dashboard','Dashboard'],['approvals','Approvals'],['users','Users'],['orders','Orders'],['products','Products'],['catalog','Categories & brands'],['pricing','Pricing'],['schemes','Schemes'],['payments','Payments'],['agents','Agents & commission'],['reports','Reports'],['settings','Settings'],['audit','Audit log']];
-function adminView(){
-  const pend=vals(S.accounts).filter(a=>a.status==='pending').length; const newO=vals(S.orders).filter(o=>o.status==='Placed'||o.status==='Requested').length;
-  const cnt={approvals:pend,orders:newO};
-  const views={dashboard:aDash,approvals:aApprovals,users:aUsers,orders:aOrders,products:aProducts,catalog:aCatalog,pricing:aPricing,schemes:aSchemes,payments:aPayments,agents:aAgents,reports:aReports,settings:aSettings,audit:aAudit};
-  return `<div class="admin"><nav class="side">${ATABS.map(([k,l])=>`<button data-act="atab" data-v="${k}" class="${UI.aTab===k?'on':''}">${h(l)}${cnt[k]?`<span class="cnt">${cnt[k]}</span>`:''}</button>`).join('')}</nav><main class="main">${loadingNote()}${(views[UI.aTab]||aDash)()}</main></div>`;
-}
-function kpi(l,v,sub){ return `<div class="card kpi"><span class="l">${h(l)}</span><span class="v">${v}</span>${sub?`<span class="small muted">${sub}</span>`:''}</div>`; }
-
-/* ---------- dashboard ---------- */
-function aDash(){
-  const t=today(), mk=monthKey(); const os=vals(S.orders).filter(o=>o.kind==='order');
-  const todayO=os.filter(o=>o.createdAt?.slice(0,10)===t && o.status!=='Cancelled'); const monthO=os.filter(o=>monthKey(o.createdAt)===mk&&o.status!=='Cancelled');
-  const out=r2(os.reduce((s,o)=>s+dueOf(o),0)); const pend=vals(S.accounts).filter(a=>a.status==='pending');
-  const agents=vals(S.accounts).filter(a=>a.role==='agent'&&a.status==='approved').map(a=>({a,m:agentMonth(a.id,mk)})).sort((x,y)=>y.m.sales-x.m.sales).slice(0,5);
-  const low=vals(S.products).filter(p=>p.active!==false&&(+p.stock||0)<=(+set().lowStock||20)).slice(0,8);
-  const empty = !vals(S.products).length && UI.loaded.has('products');
-  return `<div class="between"><h1>Dashboard</h1><span class="muted small">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</span></div>
-  ${empty?`<div class="card stack"><h2>Start here</h2><p class="muted">Your app is empty. Add categories and products, or load the sample catalogue (plywood, block board, PVC, WPC, doors, veneers) with two demo accounts to try every screen. You can delete the samples later.</p><div class="row"><button class="btn pri" data-act="seed">Load sample catalogue and demo accounts</button><button class="btn" data-act="atab" data-v="products">Add products myself</button></div></div>`:''}
-  <div class="grid g3">${kpi("Today's orders",todayO.length,inr(todayO.reduce((s,o)=>s+o.total,0)))}${kpi('Pending approvals',pend.length)}${kpi('Sales this month',inr(monthO.reduce((s,o)=>s+o.subtotal,0)),monthO.length+' orders, before GST')}${kpi('Outstanding',inr(out))}</div>
-  <div class="grid g2"><div class="card stack"><div class="sec-h"><h3>Waiting for you</h3></div>
-   ${pend.slice(0,5).map(a=>`<div class="between small"><span>${h(accName(a))} · ${h(ROLES[a.typeRequested])} · ${h(a.city)}</span><button class="btn sm" data-act="atab" data-v="approvals">Review</button></div>`).join('')}
-   ${vals(S.orders).filter(o=>o.status==='Placed'||o.status==='Requested').slice(0,5).map(o=>`<div class="between small"><span>${h(o.kind==='quote'?'Quote':'Order')} ${h(o.orderNo)} · ${h(accName(S.accounts[o.customerId]))} · ${inr(o.total)}</span><button class="btn sm" data-act="aorder" data-o="${h(o.id)}">Open</button></div>`).join('')}
-   ${!pend.length&&!vals(S.orders).some(o=>o.status==='Placed'||o.status==='Requested')?'<div class="small muted">Nothing waiting.</div>':''}</div>
-  <div class="card stack"><h3>Top agents this month</h3>${agents.map(x=>`<div class="between small"><span>${h(accLabel(x.a))}</span><b class="num">${inr(x.m.sales)}</b></div>`).join('')||'<div class="small muted">No agent sales yet.</div>'}</div>
-  <div class="card stack"><h3>Low stock</h3>${low.map(p=>`<div class="between small"><span>${h(p.name)}</span><b class="num">${+p.stock||0}</b></div>`).join('')||'<div class="small muted">All items above the low-stock level.</div>'}</div></div>`;
-}
-
-/* ---------- approvals ---------- */
-function agentOptions(sel){ return `<option value="">No agent</option>`+sortBy(vals(S.accounts).filter(a=>a.role==='agent'&&a.status==='approved'),accName).map(a=>opt(a.id,accLabel(a),sel)).join(''); }
-function aApprovals(){
-  const list=sortBy(vals(S.accounts).filter(a=>a.status==='pending'||a.status==='on_hold'),a=>a.createdAt);
-  return `<h1>Approval requests</h1><p class="muted">Nobody sees prices or orders until you approve them. The type they chose is only a request; you set the final role, discount and agent here.</p>
-  ${list.map(a=>`<form class="card stack" data-form="approve" data-id="${h(a.id)}"><div class="between"><div><b style="font-size:15px">${h(a.name)}</b>${a.company?' · '+h(a.company):''} ${stPill(a.status)}</div><span class="small muted">${fmtDT(a.createdAt)}</span></div>
-  <div class="grid g3 small"><div><span class="muted">Applied as</span><br>${h(ROLES[a.typeRequested])}</div><div><span class="muted">Mobile</span><br>${h(a.mobile)}</div><div><span class="muted">City</span><br>${h(a.city)}, ${h(a.state)} ${h(a.pincode||'')}</div><div><span class="muted">GST</span><br>${h(a.gstin||'—')}</div><div><span class="muted">PAN</span><br>${h(a.pan||'—')}</div><div><span class="muted">Registered by</span><br>${a.registeredBy==='self'?'Self':h(accLabel(S.accounts[a.registeredBy]))}</div></div>
-  ${a.address?`<div class="small"><span class="muted">Address:</span> ${h(a.address)}</div>`:''}${a.remarks?`<div class="small"><span class="muted">Agent remarks:</span> ${h(a.remarks)}</div>`:''}${a.statusReason?`<div class="small"><span class="muted">Hold note:</span> ${h(a.statusReason)}</div>`:''}
-  <div class="grid g3"><label>Final role<select id="ap-r-${h(a.id)}" name="role">${Object.entries(ROLES).map(([k,l])=>opt(k,l,a.typeRequested)).join('')}</select></label>
-  <label>Flat discount % (blank = role default)<input id="ap-d-${h(a.id)}" name="disc" type="number" step="0.1" min="0" max="90" placeholder="${roleDisc(a.typeRequested)}"></label>
-  <label>Linked agent<select id="ap-a-${h(a.id)}" name="agent">${agentOptions(a.agentId)}</select></label></div>
-  <label>Reason / note (needed for Hold or Reject)<input id="ap-n-${h(a.id)}" name="note"></label>
-  <div class="row"><button class="btn ok" name="do" value="approve">Approve</button><button class="btn" name="do" value="hold">Put on hold</button><button class="btn bad" name="do" value="reject">Reject</button></div></form>`).join('') || '<div class="empty">No pending registrations.</div>'}`;
-}
-async function nextPublicId(role){ const pre= role==='agent'?'SA':'AG'; const n=set().nextIds||{}; const cur=+n[pre]|| (pre==='SA'?1001:1001);
-  const used=new Set(vals(S.accounts).map(a=>a.publicId)); let k=cur; while(used.has(pre+k)) k++;
-  await saveSettings({nextIds:{...n,[pre]:k+1}}); return pre+k; }
-FORM.approve = async (fd,form)=>{
-  const a=S.accounts[form.dataset.id]; const doIt=fd.__btn||'approve';
-  if((doIt==='hold'||doIt==='reject') && !fd.note.trim()) return toast('Add a reason so the user knows what to do.',true);
-  const now=new Date().toISOString();
-  if(doIt==='approve'){
-    const pid = a.publicId || await nextPublicId(fd.role);
-    const patch={status:'approved',role:fd.role,publicId:pid,agentId:fd.role==='agent'?'':fd.agent,approvedAt:now,statusReason:''};
-    if(fd.disc!=='') patch.discountPct=+fd.disc;
-    await upd('accounts',a.id,patch); await audit('Approved',pid+' · '+accName(a),ROLES[fd.role]); toast(`Approved as ${pid}.`);
-  } else { await upd('accounts',a.id,{status:doIt==='hold'?'on_hold':'rejected',statusReason:fd.note.trim()}); await audit(doIt==='hold'?'Put on hold':'Rejected',accName(a),fd.note); toast(doIt==='hold'?'Put on hold.':'Rejected.'); }
-};
-
-/* ---------- users ---------- */
-function aUsers(){
-  const q=(UI.f.uq||'').toLowerCase(), st=UI.f.ust||'', rl=UI.f.url||'';
-  const list=sortBy(vals(S.accounts),a=>a.publicId||'zz'+accName(a)).filter(a=>(!st||a.status===st)&&(!rl||a.role===rl)&&(!q||`${a.publicId} ${a.name} ${a.company} ${a.city} ${a.gstin} ${a.mobile}`.toLowerCase().includes(q)));
-  return `<div class="between"><h1>All users</h1><button class="btn pri" data-act="newuser">Add user</button></div>
-  <div class="grid g3"><input id="u-q" data-live="uq" placeholder="Search ID, name, city, GST, mobile" value="${h(UI.f.uq||'')}"><select id="u-st" data-livesel="ust"><option value="">All statuses</option>${Object.entries(STATUSES).map(([k,v])=>opt(k,v[0],st)).join('')}</select><select id="u-rl" data-livesel="url"><option value="">All roles</option>${Object.entries(ROLES).map(([k,v])=>opt(k,v,rl)).join('')}</select></div>
-  ${list.length?`<div class="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>City</th><th>Agent</th><th class="n">Discount</th><th class="n">Outstanding</th><th>Status</th></tr></thead><tbody>
-  ${list.map(a=>`<tr class="click" data-act="uopen" data-id="${h(a.id)}"><td class="num b">${h(a.publicId||'—')}</td><td>${h(accName(a))}<div class="small muted">${h(a.mobile)}</div></td><td>${h(ROLES[a.role])}</td><td>${h(a.city)}</td><td>${h(a.agentId?accLabel(S.accounts[a.agentId]):'—')}</td><td class="n">${a.role==='agent'?'—':(+a.discountPct||roleDisc(a.role))+'%'}</td><td class="n">${a.role==='agent'?'—':inr(outstanding(a.id))}</td><td>${stPill(a.status)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No users match.</div>'}`;
-}
-ACT.uopen = d=>{ UI.f.uid=d.id; openModal(userModal); };
-ACT.newuser = ()=>openModal(()=>`<form class="stack" data-form="newuser"><h2>Add user</h2><p class="small muted">Users you add are approved straight away. They get a login by tapping Register in the app with this mobile and creating their own PIN.</p>${regFields(null,false,false)}<div class="row end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Add and approve</button></div></form>`);
-FORM.newuser = async fd=>{ const id=await createAccount(fd,null); if(!id) return; const pid=await nextPublicId(fd.type); await upd('accounts',id,{status:'approved',publicId:pid,approvedAt:new Date().toISOString(),registeredBy:'admin'}); await audit('Added by admin',pid,''); UI.f.regType=null; closeModal(); toast(`Added ${pid}.`); };
-function triSel(name,val,def){ return `<select id="pm-${name}" name="perm_${name}">${opt('',`Role default (${def?'On':'Off'})`,val===true?'x':val===false?'y':'')}${opt('on','On',val===true?'on':'')}${opt('off','Off',val===false?'off':'')}</select>`; }
-function userModal(){
-  const a=S.accounts[UI.f.uid]; if(!a) return '<p>User not found.</p>';
-  const rules=vals(S.rules).filter(r=>r.appliesTo==='user'&&r.appliesId===a.id); const os=ordersOf(a.id);
-  const cats=sortBy(vals(S.categories),c=>+c.sort||0); const isAg=a.role==='agent';
-  return `<div class="between"><div><h2>${h(accName(a))}</h2><div class="small muted">${h(a.publicId||'No ID yet')} · ${h(ROLES[a.role])} · joined ${fmtD(a.createdAt)}</div></div><div class="row">${stPill(a.status)}<button class="btn sm" data-act="openas" data-id="${h(a.id)}">Open app as this user</button><button class="btn sm ghost" data-act="close">Close</button></div></div>
-  <form class="stack" data-form="saveuser" data-id="${h(a.id)}">
-  <div class="grid g3"><label>Status<select id="us-st" name="status">${Object.entries(STATUSES).map(([k,v])=>opt(k,v[0],a.status)).join('')}</select></label>
-  <label>Status note<input id="us-sr" name="statusReason" value="${h(a.statusReason||'')}"></label>
-  <label>Role<select id="us-role" name="role">${Object.entries(ROLES).map(([k,v])=>opt(k,v,a.role)).join('')}</select></label>
-  <label>Name<input id="us-n" name="name" value="${h(a.name)}"></label><label>Business name<input id="us-c" name="company" value="${h(a.company||'')}"></label><label>Mobile<input id="us-m" name="mobile" value="${h(a.mobile)}"></label>
-  <label>City<input id="us-city" name="city" value="${h(a.city||'')}"></label><label>State<select id="us-state" name="state">${STATES.map(s=>opt(s,s,a.state)).join('')}</select></label><label>GSTIN<input id="us-g" name="gstin" value="${h(a.gstin||'')}"></label>
-  ${isAg?'':`<label>Flat discount %<input id="us-d" name="discountPct" type="number" step="0.1" value="${h(a.discountPct||0)}"></label><label>Credit limit ₹<input id="us-cl" name="creditLimit" type="number" value="${h(a.creditLimit||0)}"></label><label>Payment terms (days)<input id="us-pt" name="termsDays" type="number" value="${h(a.termsDays||0)}"></label><label>Minimum order value ₹<input id="us-mo" name="minOrder" type="number" value="${h(a.minOrder||0)}"></label><label>Linked agent<select id="us-ag" name="agentId">${agentOptions(a.agentId)}</select></label>`}
-  </div>
-  <label>Address<textarea id="us-ad" name="address">${h(a.address||'')}</textarea></label>
-  <h3>Permissions for this user</h3><p class="small muted">Leave on role default unless this one person needs something different.</p>
-  <div class="grid g2">${PERMS.filter(([k])=>isAg?['seeRates','register','agentOrder'].includes(k):!['register','agentOrder'].includes(k)).map(([k,l])=>`<label>${h(l)}${triSel(k,a.perms?.[k],roleDefault(a.role,k))}</label>`).join('')}</div>
-  ${isAg?'':`<h3>Hide categories from this user</h3><div class="row">${cats.map(c=>`<label class="chk"><input type="checkbox" name="hid[]" value="${h(c.id)}"${(a.hiddenCats||[]).includes(c.id)?' checked':''}> ${h(c.name)}</label>`).join('')||'<span class="small muted">No categories yet.</span>'}</div>`}
-  <div class="note">Login: ${a._login?'<b>active</b>. If they forgot the PIN, reset the login; they then register again with the same mobile and a new PIN. Rates and orders stay.':'<b>not created yet</b>. They tap Register in the app with this mobile and set their own PIN; it links to this account.'} Changing the mobile also removes the old login.</div>
-  ${a._login?`<div class="row"><button type="button" class="btn sm bad" data-act="resetlogin" data-id="${h(a.id)}">Reset login (forgot PIN)</button></div>`:''}
-  <div class="row end"><button class="btn pri">Save changes</button></div></form>
-  ${isAg?'':`<h3>Special rates for this user</h3>
-  ${rules.length?`<div class="tablewrap"><table><thead><tr><th>Applies to</th><th class="n">Value</th><th>Valid</th><th></th></tr></thead><tbody>${rules.map(r=>`<tr><td>${h(scopeLabel(r))}${r.minQty?` (min ${h(r.minQty)})`:''}</td><td class="n">${h(ruleValLabel(r))}</td><td class="small">${h(validLabel(r))}</td><td><button class="btn sm bad" data-act="delrule" data-id="${h(r.id)}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted">None yet.</div>'}
-  <form class="card stack" data-form="userrule" data-id="${h(a.id)}"><b class="small">Add a special rate or discount</b>${ruleScopeFields('ur')}
-  <div class="grid g3"><label>Type<select id="ur-type" name="type">${opt('fixed','Fixed rate ₹')}${opt('pct','Percent off base')}${opt('amount','₹ off base')}</select></label><label>Value<input id="ur-val" name="value" type="number" step="0.01" required></label><label>Min qty (optional)<input id="ur-mq" name="minQty" type="number"></label><label>Valid from<input id="ur-fr" name="from" type="date"></label><label>Valid to<input id="ur-to" name="to" type="date"></label></div>
-  <div class="row end"><button class="btn">Add rate</button></div></form>`}
-  ${isAg?'':`<h3>Orders (${os.length})</h3>${os.length?`<div class="tablewrap"><table><tbody>${os.slice(0,15).map(o=>`<tr class="click" data-act="aorder" data-o="${h(o.id)}"><td class="num">${h(o.orderNo)}</td><td>${fmtD(o.createdAt)}</td><td>${pill(o.kind==='quote'?'Quote '+o.status:o.status,ORDER_PILL[o.status]||'p-mute')}</td><td class="n">${inr(o.total)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted">No orders.</div>'}`}
-  <div class="row"><button class="btn sm bad" data-act="deluser" data-id="${h(a.id)}">Delete this account</button></div>`;
-}
-FORM.saveuser = async (fd,form)=>{
-  const a=S.accounts[form.dataset.id]; const perms={}; PERMS.forEach(([k])=>{ const v=fd['perm_'+k]; if(v==='on') perms[k]=true; else if(v==='off') perms[k]=false; });
-  const m=digits(fd.mobile).slice(-10); if(m.length!==10) return toast('Mobile must be 10 digits.',true);
-  if(vals(S.accounts).some(x=>x.id!==a.id && digits(x.mobile).slice(-10)===m)) return toast('Another account uses this mobile.',true);
-  const patch={status:fd.status,statusReason:fd.statusReason,role:fd.role,name:fd.name,company:fd.company,mobile:m,city:fd.city,state:fd.state,gstin:(fd.gstin||'').toUpperCase(),address:fd.address,perms};
-  if(a.role!=='agent'){ Object.assign(patch,{discountPct:+fd.discountPct||0,creditLimit:+fd.creditLimit||0,termsDays:+fd.termsDays||0,minOrder:+fd.minOrder||0,agentId:fd.agentId||'',hiddenCats:fd.__all.getAll('hid[]')}); }
-  if(fd.role==='agent') patch.agentId='';
-  if(fd.status==='approved' && !a.publicId) patch.publicId=await nextPublicId(fd.role);
-  const changes=[]; if(a.status!==fd.status) changes.push(`status ${a.status}→${fd.status}`); if(a.role!==fd.role) changes.push(`role ${a.role}→${fd.role}`); if(a.role!=='agent'&&+a.discountPct!==+fd.discountPct) changes.push(`discount ${a.discountPct||0}→${fd.discountPct}%`); if(m!==a.mobile) changes.push('mobile changed, login removed');
-  await upd('accounts',a.id,patch); await audit('User updated',accLabel(a),changes.join(', ')||'details'); toast('Saved.'); UI.modalDirty=true; drawLayer();
-};
-ACT.resetlogin = async d=>{ const a=S.accounts[d.id]; const r=await rpc('admin_reset_login',{p_account:d.id}); if(r.error) return; S.accounts[d.id]={...a,_login:false}; await audit('Login reset',accLabel(a),''); toast('Login removed. They can register again with the same mobile.'); UI.modalDirty=true; drawLayer(); };
-ACT.openas = d=>{ UI.sess=d.id; UI.mode='app'; UI.pTab='home'; UI.acting=null; closeModal(); render(); };
-ACT.deluser = d=>{ const a=S.accounts[d.id]; openModal(()=>`<h2>Delete ${h(accName(a))}?</h2><p>This removes the account. Their orders stay in the records. This cannot be undone; suspending is usually better.</p><div class="row end"><button class="btn" data-act="uopen" data-id="${h(a.id)}">Keep</button><button class="btn bad" data-act="deluser2" data-id="${h(a.id)}">Delete account</button></div>`); };
-ACT.deluser2 = async d=>{ const a=S.accounts[d.id]; await del('accounts',d.id); await audit('Account deleted',accLabel(a),''); closeModal(); toast('Deleted.'); };
-FORM.userrule = async (fd,form)=>{ const r=ruleFromForm(fd,'ur'); if(!r) return; r.appliesTo='user'; r.appliesId=form.dataset.id; await put('rules',newId('rules'),r); await audit('Special rate added',accLabel(S.accounts[r.appliesId]),scopeLabel(r)+' '+ruleValLabel(r)); toast('Rate added.'); UI.modalDirty=true; drawLayer(); };
-ACT.delrule = async d=>{ const r=S.rules[d.id]; await del('rules',d.id); await audit('Price rule removed',scopeLabel(r),ruleValLabel(r)); toast('Removed.'); UI.modalDirty=true; drawLayer(); };
-
-/* ---------- rule helpers ---------- */
-function scopeLabel(r){ return r.scope==='all'?'All products': r.scope==='product'?(S.products[r.scopeId]?.name||'Deleted product'): r.scope==='brand'?'Brand: '+brandName(r.scopeId):'Category: '+catName(r.scopeId); }
-function ruleValLabel(r){ return r.type==='fixed'?inr(r.value)+' fixed': r.type==='amount'?inr(r.value)+' off':(+r.value)+'% off'; }
-function validLabel(r){ return (r.from||r.to)?`${r.from?fmtD(r.from):'now'} to ${r.to?fmtD(r.to):'no end'}`:'Always'; }
-function ruleScopeFields(px, pre){
-  pre=pre||{}; const sc=UI.f[px+'scope']||pre.scope||'product';
-  const ids = sc==='product'? sortBy(vals(S.products),p=>p.name).map(p=>[p.id,`${p.name} (${p.code}) · base ${inr(p.basePrice)}`]) : sc==='brand'? sortBy(vals(S.brands),b=>b.name).map(b=>[b.id,b.name]) : sc==='category'? sortBy(vals(S.categories),c=>+c.sort||0).map(c=>[c.id,c.name]) : [];
-  return `<div class="grid g2"><label>Scope<select id="${px}-scope" name="scope" data-chg="scopechg" data-px="${px}">${opt('product','One product',sc)}${opt('brand','A brand',sc)}${opt('category','A category',sc)}${opt('all','All products',sc)}</select></label>
-  ${sc==='all'?'<input type="hidden" name="scopeId" value="">':`<label>Which<select id="${px}-sid" name="scopeId">${ids.map(([v,l])=>opt(v,l,pre.scopeId)).join('')}</select></label>`}</div>`;
-}
-CHG.scopechg = (v,t)=>{ UI.f[t.dataset.px+'scope']=v; UI.modalDirty=true; if(UI.modal) drawLayer(); else render(); };
-function ruleFromForm(fd,px){ if(fd.scope!=='all'&&!fd.scopeId){ toast('Choose what the rule applies to.',true); return null; } const v=+fd.value; if(!(v>0)){ toast('Enter a value above zero.',true); return null; }
-  if(fd.type==='pct'&&v>=100){ toast('Percent must be below 100.',true); return null; }
-  UI.f[px+'scope']=null; return {scope:fd.scope,scopeId:fd.scope==='all'?'':fd.scopeId,type:fd.type,value:v,minQty:+fd.minQty||0,from:fd.from||'',to:fd.to||'',active:true,createdAt:new Date().toISOString()}; }
-
-/* ---------- orders ---------- */
-function aOrders(){
-  const tab=UI.f.aot||'Placed'; const q=(UI.f.aoq||'').toLowerCase();
-  const tabs=['Placed','Confirmed','Dispatched','Delivered','Cancelled','Quotes','All'];
-  const all=sortBy(vals(S.orders),o=>o.createdAt).reverse();
-  const f=o=> tab==='All'?true: tab==='Quotes'?o.kind==='quote' : o.kind==='order'&&o.status===tab;
-  const list=all.filter(f).filter(o=>!q||`${o.orderNo} ${accLabel(S.accounts[o.customerId])}`.toLowerCase().includes(q));
-  return `<h1>Orders</h1><div class="tabs">${tabs.map(t=>`<button class="tab ${tab===t?'on':''}" data-act="f" data-k="aot" data-v="${t}">${t==='Placed'?'New':t} (${all.filter(o=>t==='All'||(t==='Quotes'?o.kind==='quote':o.kind==='order'&&o.status===t)).length})</button>`).join('')}</div>
-  <input id="ao-q" data-live="aoq" placeholder="Search order number or customer" value="${h(UI.f.aoq||'')}">
-  ${list.length?`<div class="tablewrap"><table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Placed by</th><th>Payment</th><th class="n">Total</th><th class="n">Due</th><th>Status</th></tr></thead><tbody>
-  ${list.map(o=>`<tr class="click" data-act="aorder" data-o="${h(o.id)}"><td class="num b">${h(o.orderNo)}</td><td>${fmtDT(o.createdAt)}</td><td>${h(accLabel(S.accounts[o.customerId]))}</td><td>${o.placedBy===o.customerId?'Customer':h(accLabel(S.accounts[o.placedBy]))}</td><td class="small">${h(PAYMODES[o.payMode]||'')}</td><td class="n">${inr(o.total)}</td><td class="n">${inr(dueOf(o))}</td><td>${pill(o.kind==='quote'?'Quote: '+quoteState(o):(o.request?'Request: ':'')+o.status,ORDER_PILL[o.kind==='quote'?quoteState(o):o.status]||'p-mute')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No orders here.</div>'}`;
-}
-ACT.aorder = d=>{ UI.f.oid=d.o; openModal(orderModal); };
-function orderModal(){
-  const o=S.orders[UI.f.oid]; if(!o) return '<p>Order not found.</p><button class="btn" data-act="close">Close</button>'; const a=S.accounts[o.customerId];
-  const editable = o.status==='Placed' || o.status==='Requested';
-  const c=commOf(o);
-  // live recheck vs today's engine
-  const mism = editable ? o.items.filter(i=>{ const p=S.products[i.productId]; return p && a && Math.abs(priceFor(a,p,i.qty).rate - i.rate)>0.01; }) : [];
-  return `<div class="between"><div><h2>${o.kind==='quote'?'Quotation':'Order'} ${h(o.orderNo)}</h2><div class="small muted">${fmtDT(o.createdAt)} · ${h(accLabel(a))} · ${h(ROLES[a?.role]||'')}${o.placedBy!==o.customerId?' · placed by '+h(accLabel(S.accounts[o.placedBy])):''}</div></div><div class="row">${pill(o.kind==='quote'?quoteState(o):o.status,ORDER_PILL[o.kind==='quote'?quoteState(o):o.status]||'p-mute')}<button class="btn sm ghost" data-act="close">Close</button></div></div>
-  ${o.kind==='order'?timeline(o):''}
-  ${mism.length?`<div class="note">${mism.length} line${mism.length>1?'s':''} differ from today's price for this customer (prices may have changed since the order). Check before confirming.</div>`:''}
-  <form class="stack" data-form="orderedit" data-id="${h(o.id)}"><div class="tablewrap"><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th>Rule used</th></tr></thead><tbody>
-  ${o.items.map((i,ix)=>`<tr><td>${h(i.name)}<div class="small muted">${h(i.code||'')} · GST ${i.gst}%</div></td><td class="n">${editable?`<input id="oe-q-${ix}" name="q${ix}" type="number" min="0" value="${i.qty}" style="width:80px">`:i.qty}</td><td class="n">${editable?`<input id="oe-r-${ix}" name="r${ix}" type="number" step="0.01" value="${i.rate}" style="width:100px">`:inr(i.rate)}</td><td class="n">${inr(i.rate*i.qty)}</td><td class="small muted">${h(i.rule||'')}${i.edited?' · edited by admin':''}</td></tr>`).join('')}
-  </tbody></table></div>
-  <div class="grid g3 small"><div class="card kpi"><span class="l">Taxable</span><span class="v">${inr(o.subtotal)}</span></div><div class="card kpi"><span class="l">GST</span><span class="v">${inr(o.gst)}</span></div><div class="card kpi"><span class="l">Total</span><span class="v">${inr(o.total)}</span></div></div>
-  <div class="small">${h(PAYMODES[o.payMode]||'')}${o.note?' · Note: '+h(o.note):''}${o.address?' · Deliver to: '+h(o.address):''}</div>
-  ${editable?`<div class="row end"><button class="btn" name="do" value="save">Save quantity / rate changes</button></div>`:''}</form>
-  ${o.kind==='quote'?`<form class="card stack" data-form="sendquote" data-id="${h(o.id)}">${o.status==='Requested'?`<b>Send this quotation</b><div class="grid g3"><label>Valid until<input id="sq-v" type="date" name="valid" value="${new Date(Date.now()+864e5*(+set().quoteDays||7)).toISOString().slice(0,10)}"></label></div><div class="row"><button class="btn pri">Send quotation to customer</button><button type="button" class="btn bad" data-act="ostatus" data-o="${h(o.id)}" data-s="Cancelled">Decline</button></div>`:`<div class="small">Sent · valid until ${h(fmtD(o.validUntil))}${o.convertedTo?` · converted to ${h(S.orders[o.convertedTo]?.orderNo||'order')}`:''}</div>`}</form>`:''}
-  ${o.kind==='order'&&o.status!=='Cancelled'?`<div class="card stack"><b>Move order</b><div class="row">
-   ${o.status==='Placed'?`<button class="btn ok" data-act="ostatus" data-o="${h(o.id)}" data-s="Confirmed">Confirm order</button>`:''}
-   ${o.status==='Confirmed'?`<form class="row" data-form="dispatch" data-id="${h(o.id)}"><input id="ds-v" name="vehicle" placeholder="Vehicle no." style="width:140px"><input id="ds-l" name="lr" placeholder="LR no." style="width:120px"><button class="btn ok">Mark dispatched</button></form>`:''}
-   ${o.status==='Dispatched'?`<button class="btn ok" data-act="ostatus" data-o="${h(o.id)}" data-s="Delivered">Mark delivered</button>`:''}
-   ${['Placed','Confirmed'].includes(o.status)?`<button class="btn bad" data-act="ostatus" data-o="${h(o.id)}" data-s="Cancelled">Cancel order</button>`:''}
-   ${['Dispatched','Delivered'].includes(o.status)?`<button class="btn" data-act="invoice" data-o="${h(o.id)}">GST invoice</button>`:''}</div></div>
-  <div class="card stack"><div class="between"><b>Payments</b><span class="small">Paid ${inr(paidOf(o))} of ${inr(o.total)} · due <b>${inr(Math.max(0,o.total-paidOf(o)))}</b></span></div>
-   ${(o.payments||[]).map(p=>`<div class="small between"><span>${fmtD(p.at)} · ${h(p.mode)} ${p.ref?'· '+h(p.ref):''}</span><span class="num">${inr(p.amount)}</span></div>`).join('')}
-   <form class="row" data-form="pay" data-id="${h(o.id)}"><input id="py-a" name="amount" type="number" step="0.01" placeholder="Amount" style="width:120px" required><select id="py-m" name="mode" style="width:auto">${['UPI','NEFT','Cheque','Cash','Online gateway'].map(m=>opt(m,m)).join('')}</select><input id="py-r" name="ref" placeholder="Reference" style="width:140px"><button class="btn">Record payment</button></form></div>`:''}
-  ${c?`<div class="card small between"><span>Agent ${h(accLabel(S.accounts[o.agentId]))} · commission ${inr(c.amount)} · ${pill(c.status,{Pending:'p-warn',Earned:'p-info',Paid:'p-ok',Reversed:'p-bad'}[c.status])}</span>${c.status==='Earned'?`<button class="btn sm" data-act="commpaid" data-o="${h(o.id)}">Mark commission paid</button>`:''}</div>`:''}
-  <details><summary class="small b" style="cursor:pointer">History</summary><div class="small stack" style="gap:4px;margin-top:6px">${(o.history||[]).map(x=>`<div>${fmtDT(x.at)} · <b>${h(x.s)}</b> · ${h(x.by||'')}${x.note?' · '+h(x.note):''}</div>`).join('')}</div></details>`;
-}
-FORM.orderedit = async (fd,form)=>{ const o=S.orders[form.dataset.id]; const items=o.items.map((i,ix)=>{ const q=+fd['q'+ix], r=+fd['r'+ix]; const ch=(q!==i.qty||r!==i.rate); return {...i,qty:q,rate:r,edited:i.edited||ch}; }).filter(i=>i.qty>0);
-  if(!items.length) return toast('An order needs at least one line.',true);
-  await upd('orders',o.id,{items,...orderTotals(items)}); await audit('Order edited',o.orderNo,''); toast('Changes saved.'); UI.modalDirty=true; drawLayer(); };
-ACT.ostatus = async d=>{ const o=S.orders[d.o]; const now=new Date().toISOString(); const p={status:d.s,history:[...(o.history||[]),{s:d.s,at:now,by:'Admin'}]};
-  if(d.s==='Delivered') p.deliveredAt=now; if(d.s==='Confirmed') p.confirmedAt=now;
-  if(d.s==='Confirmed' || d.s==='Cancelled'){ /* stock reserve */ }
-  await upd('orders',o.id,p);
-  if(d.s==='Confirmed') for(const i of o.items){ const pr=S.products[i.productId]; if(pr) await upd('products',pr.id,{stock:Math.max(0,(+pr.stock||0)-i.qty)}); }
-  if(d.s==='Cancelled' && o.confirmedAt) for(const i of o.items){ const pr=S.products[i.productId]; if(pr) await upd('products',pr.id,{stock:(+pr.stock||0)+i.qty}); }
-  await audit('Order '+d.s.toLowerCase(),o.orderNo,accLabel(S.accounts[o.customerId])); toast(`Order ${d.s.toLowerCase()}.`); UI.modalDirty=true; drawLayer(); };
-FORM.dispatch = async (fd,form)=>{ const o=S.orders[form.dataset.id]; const now=new Date().toISOString(); const inv='INV-'+o.orderNo.slice(3);
-  await upd('orders',o.id,{status:'Dispatched',vehicleNo:fd.vehicle,lrNo:fd.lr,dispatchedAt:now,invoiceNo:inv,history:[...(o.history||[]),{s:'Dispatched',at:now,by:'Admin',note:fd.vehicle?'Vehicle '+fd.vehicle:''}]});
-  await audit('Order dispatched',o.orderNo,inv); toast('Dispatched. Invoice '+inv+' created.'); UI.modalDirty=true; drawLayer(); };
-FORM.pay = async (fd,form)=>{ const o=S.orders[form.dataset.id]; const amt=+fd.amount; if(!(amt>0)) return toast('Enter an amount.',true);
-  await upd('orders',o.id,{payments:[...(o.payments||[]),{amount:amt,mode:fd.mode,ref:fd.ref||'',at:new Date().toISOString()}]}); await audit('Payment recorded',o.orderNo,inr(amt)+' '+fd.mode); toast('Payment recorded.'); UI.modalDirty=true; drawLayer(); };
-FORM.sendquote = async (fd,form)=>{ const o=S.orders[form.dataset.id]; const now=new Date().toISOString(); await upd('orders',o.id,{status:'Sent',validUntil:fd.valid,history:[...(o.history||[]),{s:'Sent',at:now,by:'Admin'}]}); await audit('Quotation sent',o.orderNo,'valid till '+fd.valid); toast('Quotation sent.'); UI.modalDirty=true; drawLayer(); };
-ACT.commpaid = async d=>{ const o=S.orders[d.o]; await upd('orders',o.id,{commPaid:true,commPaidAt:new Date().toISOString()}); await audit('Commission paid',o.orderNo,inr(commOf(o).amount)); toast('Commission marked paid.'); UI.modalDirty=true; drawLayer(); };
-
-/* ---------- products ---------- */
-function aProducts(){
-  const q=(UI.f.pq||'').toLowerCase(), c=UI.f.pc||'';
-  const list=sortBy(vals(S.products),p=>catName(p.categoryId)+p.name).filter(p=>(!c||p.categoryId===c)&&(!q||`${p.name} ${p.code} ${brandName(p.brandId)}`.toLowerCase().includes(q)));
-  return `<div class="between"><h1>Products</h1><div class="row"><button class="btn" data-act="bulk">Bulk import</button><button class="btn pri" data-act="pedit" data-id="">Add product</button></div></div>
-  <div class="grid g2"><input id="p-q" data-live="pq" placeholder="Search name, code, brand" value="${h(UI.f.pq||'')}"><select id="p-c" data-livesel="pc"><option value="">All categories</option>${sortBy(vals(S.categories),x=>+x.sort||0).map(x=>opt(x.id,x.name,c)).join('')}</select></div>
-  ${list.length?`<div class="tablewrap"><table><thead><tr><th>Code</th><th>Product</th><th>Category</th><th>Brand</th><th class="n">MRP</th><th class="n">Base</th><th class="n">Floor</th><th class="n">GST</th><th class="n">Stock</th><th>Status</th></tr></thead><tbody>
-  ${list.map(p=>`<tr class="click" data-act="pedit" data-id="${h(p.id)}"><td class="num">${h(p.code)}</td><td>${h(p.name)}<div class="small muted">${p.thickness?h(p.thickness)+' mm · ':''}${h(p.size||'')} · ${h(p.unit||'')}</div></td><td>${h(catName(p.categoryId))}</td><td>${h(brandName(p.brandId))}</td><td class="n">${inr(p.mrp)}</td><td class="n">${inr(p.basePrice)}</td><td class="n">${p.floorPrice?inr(p.floorPrice):'—'}</td><td class="n">${h(p.gst)}%</td><td class="n">${+p.stock||0}</td><td>${p.active===false?pill('Hidden','p-mute'):pill('Live','p-ok')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No products yet. Add one, or use Bulk import to paste rows from Excel.</div>'}`;
-}
-ACT.pedit = d=>{ UI.f.pid=d.id; openModal(productModal); };
-function productModal(){
-  const p=S.products[UI.f.pid]||{gst:18,unit:'sheet',active:true};
-  return `<form class="stack" data-form="psave" data-id="${h(p.id||'')}"><div class="between"><h2>${p.id?'Edit product':'Add product'}</h2><button type="button" class="btn sm ghost" data-act="close">Close</button></div>
-  <div class="grid g3"><label>Product name<input id="pe-n" name="name" required value="${h(p.name||'')}"></label><label>Code<input id="pe-c" name="code" required value="${h(p.code||'')}"></label>
-  <label>Category<select id="pe-cat" name="categoryId" required>${sortBy(vals(S.categories),x=>+x.sort||0).map(x=>opt(x.id,x.name,p.categoryId)).join('')}</select></label>
-  <label>Brand<select id="pe-br" name="brandId"><option value="">No brand</option>${sortBy(vals(S.brands),x=>x.name).map(x=>opt(x.id,x.name,p.brandId)).join('')}</select></label>
-  <label>Grade<input id="pe-g" name="grade" value="${h(p.grade||'')}" placeholder="BWP, MR, Commercial…"></label><label>Thickness (mm)<input id="pe-t" name="thickness" value="${h(p.thickness||'')}"></label>
-  <label>Size<input id="pe-s" name="size" value="${h(p.size||'')}" placeholder="8 x 4 ft"></label><label>Unit<select id="pe-u" name="unit">${['sheet','piece','sq ft','running ft','set'].map(u=>opt(u,u,p.unit)).join('')}</select></label>
-  <label>HSN code<input id="pe-h" name="hsn" value="${h(p.hsn||'')}"></label>
-  <label>MRP ₹<input id="pe-mrp" name="mrp" type="number" step="0.01" required value="${h(p.mrp||'')}"></label><label>Base price ₹ (before discounts, excl. GST)<input id="pe-bp" name="basePrice" type="number" step="0.01" required value="${h(p.basePrice||'')}"></label>
-  <label>Floor price ₹ (no rule goes below)<input id="pe-fp" name="floorPrice" type="number" step="0.01" value="${h(p.floorPrice||'')}"></label>
-  <label>GST %<select id="pe-gst" name="gst">${[0,5,12,18,28].map(g=>opt(g,g+'%',p.gst)).join('')}</select></label><label>Stock<input id="pe-st" name="stock" type="number" value="${h(p.stock||0)}"></label>
-  <label class="chk" style="align-self:end"><input type="checkbox" name="active"${p.active!==false?' checked':''}> Visible in app</label></div>
-  <label>Specifications<textarea id="pe-sp" name="specs">${h(p.specs||'')}</textarea></label>
-  ${!vals(S.categories).length?'<div class="note">Add a category first under Categories &amp; brands.</div>':''}
-  <div class="row end">${p.id?`<button type="button" class="btn bad" data-act="pdel" data-id="${h(p.id)}">Delete</button>`:''}<button class="btn pri">Save product</button></div></form>`;
-}
-FORM.psave = async (fd,form)=>{ const id=form.dataset.id||newId('products'); const old=S.products[id];
-  const doc={name:fd.name.trim(),code:fd.code.trim(),categoryId:fd.categoryId,brandId:fd.brandId,grade:fd.grade,thickness:fd.thickness,size:fd.size,unit:fd.unit,hsn:fd.hsn,mrp:+fd.mrp,basePrice:+fd.basePrice,floorPrice:+fd.floorPrice||0,gst:+fd.gst,stock:+fd.stock||0,active:!!fd.active,specs:fd.specs};
-  if(!doc.categoryId) return toast('Choose a category.',true);
-  if(vals(S.products).some(p=>p.id!==id && p.code.toLowerCase()===doc.code.toLowerCase())) return toast('Another product has this code.',true);
-  await put('products',id,doc); await audit(old?'Product updated':'Product added',doc.code+' '+doc.name, old&&old.basePrice!==doc.basePrice?`base ${old.basePrice}→${doc.basePrice}`:''); closeModal(); toast('Product saved.'); };
-ACT.pdel = async d=>{ const p=S.products[d.id]; await del('products',d.id); await audit('Product deleted',p.code+' '+p.name,''); closeModal(); toast('Deleted.'); };
-ACT.bulk = ()=>openModal(()=>`<form class="stack" data-form="bulk"><h2>Bulk import products</h2><p class="small muted">Paste rows from Excel (tab or comma separated) in this column order. New category and brand names are created for you. A row whose code already exists updates that product.</p>
-  <div class="small" style="font-family:monospace;overflow-x:auto;white-space:nowrap;background:var(--surface2);padding:8px;border-radius:6px">code, name, category, brand, grade, thickness, size, unit, mrp, base price, floor price, gst %, hsn, stock</div>
-  <textarea id="bk-t" name="rows" style="min-height:200px;font-family:monospace;font-size:12px" placeholder="PLY-19-BWP, Marine Ply 19 mm, Plywood, Century, BWP, 19, 8 x 4 ft, sheet, 4200, 3100, 2800, 18, 4412, 120"></textarea>
-  <div class="row end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Import</button></div></form>`);
-FORM.bulk = async fd=>{ const rows=fd.rows.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split(l.includes('\t')?'\t':',').map(x=>x.trim())); let n=0;
-  const catBy=Object.fromEntries(vals(S.categories).map(c=>[c.name.toLowerCase(),c.id])), brBy=Object.fromEntries(vals(S.brands).map(b=>[b.name.toLowerCase(),b.id]));
-  for(const r of rows){ if(r.length<10 || r[0].toLowerCase()==='code') continue; const [code,name,cat,brand,grade,th,size,unit,mrp,base,floor,gst,hsn,stock]=r;
-    let cid=catBy[(cat||'').toLowerCase()]; if(!cid && cat){ cid=newId('categories'); await put('categories',cid,{name:cat,sort:vals(S.categories).length+n,active:true}); catBy[cat.toLowerCase()]=cid; }
-    let bid=brBy[(brand||'').toLowerCase()]; if(!bid && brand){ bid=newId('brands'); await put('brands',bid,{name:brand,active:true}); brBy[brand.toLowerCase()]=bid; }
-    const ex=vals(S.products).find(p=>p.code.toLowerCase()===code.toLowerCase()); const id=ex?.id||newId('products');
-    await put('products',id,{code,name,categoryId:cid||'',brandId:bid||'',grade:grade||'',thickness:th||'',size:size||'',unit:unit||'sheet',mrp:+mrp||0,basePrice:+base||0,floorPrice:+floor||0,gst:+gst||18,hsn:hsn||'',stock:+stock||0,active:true,specs:ex?.specs||''}); n++; }
-  await audit('Bulk import',n+' products',''); closeModal(); toast(`${n} products imported.`); };
-
-/* ---------- categories & brands ---------- */
-function aCatalog(){
-  return `<h1>Categories &amp; brands</h1><div class="grid g2"><div class="stack"><h3>Categories</h3>
-  ${sortBy(vals(S.categories),c=>+c.sort||0).map(c=>`<form class="card row" data-form="catsave" data-id="${h(c.id)}"><input id="ct-n-${h(c.id)}" name="name" value="${h(c.name)}" style="flex:1"><input id="ct-s-${h(c.id)}" name="sort" type="number" value="${h(c.sort||0)}" style="width:70px" aria-label="Sort order"><label class="chk"><input type="checkbox" name="active"${c.active!==false?' checked':''}> Live</label><button class="btn sm">Save</button><button type="button" class="btn sm bad" data-act="catdel" data-id="${h(c.id)}">✕</button></form>`).join('')||'<div class="empty">No categories.</div>'}
-  <form class="row" data-form="catsave" data-id=""><input id="ct-new" name="name" placeholder="New category, e.g. Laminates" required style="flex:1"><input type="hidden" name="sort" value="${vals(S.categories).length+1}"><input type="hidden" name="active" value="on"><button class="btn pri">Add</button></form></div>
-  <div class="stack"><h3>Brands</h3>${sortBy(vals(S.brands),b=>b.name).map(b=>`<form class="card row" data-form="brsave" data-id="${h(b.id)}"><input id="br-n-${h(b.id)}" name="name" value="${h(b.name)}" style="flex:1"><button class="btn sm">Save</button><button type="button" class="btn sm bad" data-act="brdel" data-id="${h(b.id)}">✕</button></form>`).join('')||'<div class="empty">No brands.</div>'}
-  <form class="row" data-form="brsave" data-id=""><input id="br-new" name="name" placeholder="New brand" required style="flex:1"><button class="btn pri">Add</button></form></div></div>`;
-}
-FORM.catsave = async (fd,form)=>{ const id=form.dataset.id||newId('categories'); await put('categories',id,{name:fd.name.trim(),sort:+fd.sort||0,active:fd.active===true||fd.active==='on'}); toast('Saved.'); if(!form.dataset.id) form.reset(); };
-FORM.brsave = async (fd,form)=>{ const id=form.dataset.id||newId('brands'); await put('brands',id,{name:fd.name.trim(),active:true}); toast('Saved.'); if(!form.dataset.id) form.reset(); };
-ACT.catdel = async d=>{ if(vals(S.products).some(p=>p.categoryId===d.id)) return toast('Move or delete this category\'s products first.',true); await del('categories',d.id); toast('Deleted.'); };
-ACT.brdel = async d=>{ if(vals(S.products).some(p=>p.brandId===d.id)) return toast('Some products use this brand. Change them first.',true); await del('brands',d.id); toast('Deleted.'); };
-
-/* ---------- pricing ---------- */
-function aPricing(){
-  const rules=vals(S.rules).filter(r=>r.appliesTo!=='user'); const userRules=vals(S.rules).filter(r=>r.appliesTo==='user');
-  const pu=UI.f.prevU||''; const pa=S.accounts[pu];
-  return `<h1>Pricing</h1>
-  <div class="card stack small"><b>How a rate is chosen (first match wins)</b><ol style="margin:0;padding-left:18px"><li>Customer special rate on one product</li><li>Active scheme for this customer${set().stackSchemes?' (stacks on top of 3 to 6)':''}</li><li>Customer + brand discount</li><li>Customer + category discount</li><li>Customer flat discount</li><li>Role rule or role discount</li><li>Base price</li></ol><span class="muted">No rate goes below the product's floor price. Prices exclude GST.</span></div>
-  <div class="card stack"><h3>Role discounts</h3><form class="grid g3" data-form="roledisc">${CUST_ROLES.map(r=>`<label>${h(ROLES[r])} %<input id="rd-${r}" name="${r}" type="number" step="0.1" value="${h(roleDisc(r))}"></label>`).join('')}<div class="row" style="align-self:end"><button class="btn pri">Save role discounts</button></div></form></div>
-  <div class="card stack"><h3>Preview price for a user</h3><select id="pv-u" data-livesel="prevU"><option value="">Choose a user…</option>${sortBy(vals(S.accounts).filter(a=>a.role!=='agent'),accName).map(a=>opt(a.id,`${accLabel(a)} · ${ROLES[a.role]}`,pu)).join('')}</select>
-  ${pa?`<div class="tablewrap"><table><thead><tr><th>Product</th><th class="n">MRP</th><th class="n">Base</th><th class="n">Their rate</th><th class="n">Save</th><th>Rule that won</th></tr></thead><tbody>${sortBy(visibleProducts(pa),p=>catName(p.categoryId)+p.name).map(p=>{const r=priceFor(pa,p,1);return `<tr><td>${h(p.name)}</td><td class="n">${inr(p.mrp)}</td><td class="n">${inr(p.basePrice)}</td><td class="n b">${inr(r.rate)}</td><td class="n">${r.save}%</td><td class="small">${r.tier}. ${h(r.label)}</td></tr>`}).join('')}</tbody></table></div>${(pa.hiddenCats||[]).length?`<div class="small muted">Hidden categories not shown: ${(pa.hiddenCats||[]).map(catName).map(h).join(', ')}</div>`:''}`:''}</div>
-  <div class="card stack"><h3>Role and company-wide rules</h3><p class="small muted">For one customer's special rates, open the customer under Users.</p>
-  ${rules.length?`<div class="tablewrap"><table><thead><tr><th>Who</th><th>Applies to</th><th class="n">Value</th><th>Valid</th><th></th></tr></thead><tbody>${rules.map(r=>`<tr><td>${r.appliesTo==='role'?h(ROLES[r.appliesId]):'Everyone'}</td><td>${h(scopeLabel(r))}${r.minQty?` · min ${h(r.minQty)}`:''}</td><td class="n">${h(ruleValLabel(r))}</td><td class="small">${h(validLabel(r))}</td><td><button class="btn sm bad" data-act="delrule" data-id="${h(r.id)}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted">No role rules yet.</div>'}
-  <form class="stack" data-form="rolerule"><div class="grid g3"><label>For role<select id="rr-role" name="role">${CUST_ROLES.map(r=>opt(r,ROLES[r])).join('')}</select></label><label>Type<select id="rr-type" name="type">${opt('pct','Percent off base')}${opt('amount','₹ off base')}${opt('fixed','Fixed rate ₹')}</select></label><label>Value<input id="rr-val" name="value" type="number" step="0.01" required></label><label>Min qty<input id="rr-mq" name="minQty" type="number"></label><label>From<input id="rr-fr" type="date" name="from"></label><label>To<input id="rr-to" type="date" name="to"></label></div>${ruleScopeFields('rr')}<div class="row end"><button class="btn pri">Add role rule</button></div></form></div>
-  <div class="card stack"><h3>All customer special rates (${userRules.length})</h3>${userRules.length?`<div class="tablewrap"><table><thead><tr><th>Customer</th><th>Applies to</th><th class="n">Value</th><th>Valid</th></tr></thead><tbody>${userRules.map(r=>`<tr class="click" data-act="uopen" data-id="${h(r.appliesId)}"><td>${h(accLabel(S.accounts[r.appliesId]))}</td><td>${h(scopeLabel(r))}</td><td class="n">${h(ruleValLabel(r))}</td><td class="small">${h(validLabel(r))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted">None yet.</div>'}</div>`;
-}
-FORM.roledisc = async fd=>{ const rd={}; CUST_ROLES.forEach(r=>rd[r]=+fd[r]||0); await saveSettings({roleDiscount:rd}); await audit('Role discounts changed','',JSON.stringify(rd)); toast('Role discounts saved.'); };
-FORM.rolerule = async fd=>{ const r=ruleFromForm(fd,'rr'); if(!r) return; r.appliesTo='role'; r.appliesId=fd.role; await put('rules',newId('rules'),r); await audit('Role rule added',ROLES[fd.role],scopeLabel(r)+' '+ruleValLabel(r)); toast('Rule added.'); };
-
-/* ---------- schemes ---------- */
-function aSchemes(){
-  const list=sortBy(vals(S.schemes),s=>s.to||'9999').reverse(); const t=today();
-  return `<h1>Schemes &amp; offers</h1><p class="muted small">A scheme shows as a banner in the app for the roles you pick and sets the rate for matching products while it runs. ${set().stackSchemes?'Schemes currently stack on top of customer discounts.':'Schemes currently replace customer discounts (no stacking). Change this in Settings.'}</p>
-  ${list.map(s=>{ const live=s.active!==false&&(!s.from||s.from<=t)&&(!s.to||s.to>=t); return `<div class="card between"><div><b>${h(s.name)}</b> ${pill(live?'Running':s.active===false?'Off':(s.from>t?'Upcoming':'Ended'),live?'p-ok':'p-mute')}<div class="small muted">${h(+s.pct)}% off ${h(scopeLabel(s))} · ${s.roles?.length?s.roles.map(r=>ROLES[r]).join(', '):'All roles'} · ${h(validLabel(s))}</div></div><div class="row"><button class="btn sm" data-act="schtog" data-id="${h(s.id)}">${s.active===false?'Turn on':'Turn off'}</button><button class="btn sm bad" data-act="schdel" data-id="${h(s.id)}">Delete</button></div></div>`; }).join('')||'<div class="empty">No schemes yet.</div>'}
-  <form class="card stack" data-form="scheme"><h3>New scheme</h3><div class="grid g3"><label>Name<input id="sc-n" name="name" required placeholder="Diwali Dhamaka"></label><label>Discount %<input id="sc-p" name="pct" type="number" step="0.1" required></label><label>Min qty<input id="sc-mq" name="minQty" type="number"></label><label>From<input id="sc-f" type="date" name="from" value="${t}"></label><label>To<input id="sc-t" type="date" name="to"></label><label>Banner note<input id="sc-note" name="note" placeholder="Extra free delivery above 50 sheets"></label></div>
-  ${ruleScopeFields('sc',{scope:'category'})}
-  <div><div class="small muted b">Who gets it (none ticked = all roles)</div><div class="row">${CUST_ROLES.map(r=>`<label class="chk"><input type="checkbox" name="roles[]" value="${r}"> ${h(ROLES[r])}</label>`).join('')}</div></div>
-  <div class="row end"><button class="btn pri">Create scheme</button></div></form>`;
-}
-FORM.scheme = async fd=>{ if(fd.scope!=='all'&&!fd.scopeId) return toast('Choose what the scheme covers.',true); const pct=+fd.pct; if(!(pct>0&&pct<100)) return toast('Discount must be between 0 and 100.',true);
-  UI.f.scscope=null; await put('schemes',newId('schemes'),{name:fd.name,pct,minQty:+fd.minQty||0,from:fd.from||'',to:fd.to||'',note:fd.note||'',scope:fd.scope,scopeId:fd.scope==='all'?'':fd.scopeId,roles:fd.__all.getAll('roles[]'),active:true}); await audit('Scheme created',fd.name,pct+'%'); toast('Scheme created.'); };
-ACT.schtog = async d=>{ const s=S.schemes[d.id]; await upd('schemes',d.id,{active:s.active===false}); await audit(s.active===false?'Scheme on':'Scheme off',s.name,''); };
-ACT.schdel = async d=>{ const s=S.schemes[d.id]; await del('schemes',d.id); await audit('Scheme deleted',s.name,''); toast('Deleted.'); };
-
-/* ---------- payments ---------- */
-function aPayments(){
-  const custs=vals(S.accounts).filter(a=>a.role!=='agent').map(a=>({a,due:outstanding(a.id),od:vals(S.orders).filter(o=>o.customerId===a.id&&dueOf(o)>0)})).filter(x=>x.due>0).sort((x,y)=>y.due-x.due);
-  const pays=sortBy(vals(S.orders).flatMap(o=>(o.payments||[]).map(p=>({...p,o}))),p=>p.at).reverse().slice(0,40);
-  const ageing=o=>{ const d=(Date.now()-new Date(o.dispatchedAt||o.confirmedAt||o.createdAt))/864e5; return d>60?'60+ days':d>30?'31–60 days':'0–30 days'; };
-  return `<h1>Payments</h1><div class="grid g3">${kpi('Total outstanding',inr(custs.reduce((s,x)=>s+x.due,0)))}${kpi('Customers with dues',custs.length)}${kpi('Collected this month',inr(pays.filter(p=>monthKey(p.at)===monthKey()).reduce((s,p)=>s+(+p.amount||0),0)))}</div>
-  <h3>Outstanding by customer</h3>${custs.length?`<div class="tablewrap"><table><thead><tr><th>Customer</th><th>Open orders</th><th>Oldest</th><th class="n">Credit limit</th><th class="n">Due</th><th></th></tr></thead><tbody>${custs.map(x=>`<tr><td>${h(accLabel(x.a))}<div class="small muted">${h(x.a.mobile)}</div></td><td class="small">${x.od.map(o=>`<a href="#" data-act="aorder" data-o="${h(o.id)}">${h(o.orderNo)}</a> ${inr(dueOf(o))}`).join('<br>')}</td><td class="small">${ageing(sortBy(x.od,o=>o.createdAt)[0])}</td><td class="n">${+x.a.creditLimit?inr(x.a.creditLimit):'—'}</td><td class="n b">${inr(x.due)}</td><td><a class="btn sm" href="https://wa.me/91${h(digits(x.a.mobile).slice(-10))}?text=${encodeURIComponent(`Namaste ${accName(x.a)}, your outstanding with ${set().companyName||'ChetanPro'} is ${inr(x.due)}. Kindly arrange payment.`)}" target="_blank" rel="noopener">WhatsApp reminder</a></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No outstanding dues.</div>'}
-  <h3>Recent payments</h3>${pays.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Order</th><th>Mode</th><th class="n">Amount</th></tr></thead><tbody>${pays.map(p=>`<tr><td>${fmtD(p.at)}</td><td>${h(accLabel(S.accounts[p.o.customerId]))}</td><td class="num">${h(p.o.orderNo)}</td><td>${h(p.mode)} ${h(p.ref||'')}</td><td class="n">${inr(p.amount)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted">Record payments from an order\'s page.</div>'}`;
-}
-
-/* ---------- agents ---------- */
-function aAgents(){
-  const mk=UI.f.amk||monthKey(); const ags=sortBy(vals(S.accounts).filter(a=>a.role==='agent'),accName);
-  const earned=vals(S.orders).filter(o=>{const c=commOf(o);return c&&c.status==='Earned';});
-  return `<h1>Agents &amp; commission</h1><div class="row"><label style="width:200px">Month<input id="am-m" type="month" data-livesel="amk" value="${h(mk)}"></label></div>
-  ${ags.length?`<div class="tablewrap"><table><thead><tr><th>Agent</th><th class="n">Customers</th><th class="n">Orders</th><th class="n">Sales</th><th class="n">Delivered</th><th class="n">Target</th><th class="n">Bonus</th><th class="n">Comm. pending</th><th class="n">Earned</th><th class="n">Paid</th></tr></thead><tbody>${ags.map(a=>{const m=agentMonth(a.id,mk);return `<tr class="click" data-act="uopen" data-id="${h(a.id)}"><td>${h(accLabel(a))} ${a.status!=='approved'?stPill(a.status):''}</td><td class="n">${myCustomers(a).length}</td><td class="n">${m.orders}</td><td class="n">${inr(m.sales)}</td><td class="n">${inr(m.delivered)}</td><td class="n">${m.target?inr(m.target):'—'}</td><td class="n">${inr(m.bonus)}</td><td class="n">${inr(m.comm.Pending)}</td><td class="n">${inr(m.comm.Earned)}</td><td class="n">${inr(m.comm.Paid)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No agents yet. Agents register in the app, or add one under Users.</div>'}
-  <div class="grid g2"><form class="card stack" data-form="target"><h3>Set monthly target</h3><div class="grid g2"><label>Agent<select id="tg-a" name="agent">${ags.map(a=>opt(a.id,accLabel(a))).join('')}</select></label><label>Month<input id="tg-m" type="month" name="month" value="${h(mk)}"></label><label>Target ₹ (delivered sales)<input id="tg-t" name="amount" type="number" required></label><label>Bonus at 100% ₹<input id="tg-b1" name="bonus100" type="number"></label><label>Bonus at 120% ₹<input id="tg-b2" name="bonus120" type="number"></label></div><button class="btn pri">Save target</button></form>
-  <div class="card stack"><h3>Commission rules</h3><p class="small muted">Most specific rule wins: this agent's product, brand, category, then this agent's default, then rules for all agents. Default when nothing matches: ${+set().defaultCommission||0}%.</p>
-  ${vals(S.commrules).map(r=>`<div class="between small"><span>${r.agentId?h(accLabel(S.accounts[r.agentId])):'All agents'} · ${h(scopeLabel(r))} · <b>${h(r.pct)}%</b></span><button class="btn sm bad" data-act="cdel" data-id="${h(r.id)}">Remove</button></div>`).join('')||'<div class="small muted">No rules yet.</div>'}
-  <form class="stack" data-form="commrule"><div class="grid g2"><label>Agent<select id="cr-a" name="agent"><option value="">All agents</option>${ags.map(a=>opt(a.id,accLabel(a))).join('')}</select></label><label>Commission %<input id="cr-p" name="pct" type="number" step="0.1" required></label></div>${ruleScopeFields('cr',{scope:'category'})}<button class="btn">Add commission rule</button></form></div></div>
-  <div class="card stack"><h3>Ready to pay (${earned.length})</h3>${earned.length?`<div class="tablewrap"><table><thead><tr><th>Agent</th><th>Order</th><th class="n">Commission</th><th></th></tr></thead><tbody>${earned.map(o=>`<tr><td>${h(accLabel(S.accounts[o.agentId]))}</td><td class="num">${h(o.orderNo)}</td><td class="n">${inr(commOf(o).amount)}</td><td><button class="btn sm" data-act="commpaid" data-o="${h(o.id)}">Mark paid</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted">Commission becomes payable when an order is delivered and fully paid.</div>'}</div>`;
-}
-FORM.target = async fd=>{ if(!fd.agent) return toast('Add an agent first.',true); await put('targets',fd.agent+'_'+fd.month,{agentId:fd.agent,month:fd.month,amount:+fd.amount||0,bonus100:+fd.bonus100||0,bonus120:+fd.bonus120||0}); await audit('Target set',accLabel(S.accounts[fd.agent]),fd.month+' '+inr(fd.amount)); toast('Target saved.'); };
-FORM.commrule = async fd=>{ if(fd.scope!=='all'&&!fd.scopeId) return toast('Choose what the rule covers.',true); UI.f.crscope=null; await put('commrules',newId('commrules'),{agentId:fd.agent||'',scope:fd.scope,scopeId:fd.scope==='all'?'':fd.scopeId,pct:+fd.pct||0,active:true}); await audit('Commission rule added',fd.agent?accLabel(S.accounts[fd.agent]):'All agents',fd.pct+'%'); toast('Rule added.'); };
-ACT.cdel = async d=>{ await del('commrules',d.id); toast('Removed.'); };
-
-/* ---------- reports ---------- */
-function aReports(){
-  const mk=UI.f.rmk||monthKey(); const by=UI.f.rby||'customer';
-  const os=vals(S.orders).filter(o=>isLiveOrder(o)&&(mk==='all'||monthKey(o.createdAt)===mk));
-  const rows={}; const add=(k,label,v,q)=>{ rows[k]=rows[k]||{label,v:0,q:0,n:new Set()}; rows[k].v+=v; rows[k].q+=q; };
-  os.forEach(o=>{ const a=S.accounts[o.customerId]; o.items.forEach(i=>{ const v=i.rate*i.qty;
-    if(by==='customer') add(o.customerId,accLabel(a),v,i.qty); else if(by==='agent') add(o.agentId||'-',o.agentId?accLabel(S.accounts[o.agentId]):'No agent',v,i.qty); else if(by==='city') add(a?.city||'-',a?.city||'Unknown',v,i.qty); else if(by==='product') add(i.productId,i.name,v,i.qty); else if(by==='category') add(i.categoryId,catName(i.categoryId),v,i.qty); else if(by==='role') add(a?.role||'-',ROLES[a?.role]||'Unknown',v,i.qty);
-    const k = by==='customer'?o.customerId:by==='agent'?(o.agentId||'-'):by==='city'?(a?.city||'-'):by==='product'?i.productId:by==='category'?i.categoryId:(a?.role||'-'); rows[k].n.add(o.id); }); });
-  const list=Object.values(rows).sort((x,y)=>y.v-x.v); const tot=list.reduce((s,r)=>s+r.v,0);
-  const months=[...new Set(vals(S.orders).map(o=>monthKey(o.createdAt)))].sort().reverse(); if(!months.includes(monthKey())) months.unshift(monthKey());
-  UI.reportRows={by,mk,list};
-  return `<div class="between"><h1>Reports</h1><button class="btn" data-act="csv" ${list.length?'':'disabled'}>Download CSV</button></div>
-  <div class="grid g3"><label>Period<select id="rp-m" data-livesel="rmk">${opt('all','All time',mk)}${months.map(m=>opt(m,new Date(m+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'}),mk)).join('')}</select></label>
-  <label>Sales by<select id="rp-b" data-livesel="rby">${[['customer','Customer / dealer'],['agent','Agent'],['city','City'],['product','Product'],['category','Category'],['role','Customer type']].map(([k,l])=>opt(k,l,by)).join('')}</select></label></div>
-  <div class="grid g3">${kpi('Sales (before GST)',inr(tot))}${kpi('Orders',os.length)}${kpi('Average order',inr(os.length?tot/os.length:0))}</div>
-  ${list.length?`<div class="tablewrap"><table><thead><tr><th>${h(by)}</th><th class="n">Orders</th><th class="n">Qty</th><th class="n">Sales</th><th class="n">Share</th></tr></thead><tbody>${list.map(r=>`<tr><td>${h(r.label)}</td><td class="n">${r.n.size}</td><td class="n">${r.q}</td><td class="n">${inr(r.v)}</td><td class="n">${tot?Math.round(r.v/tot*100):0}%</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No sales in this period.</div>'}`;
-}
-ACT.csv = async ()=>{ const R=UI.reportRows; if(!R) return; const esc=v=>`"${String(v).replace(/"/g,'""')}"`;
-  const txt=[[R.by,'orders','qty','sales'].join(','),...R.list.map(r=>[esc(r.label),r.n.size,r.q,r2(r.v)].join(','))].join('\n'); await download(`sales-by-${R.by}-${R.mk}.csv`,txt,'text/csv'); };
-
-/* ---------- settings ---------- */
-function aSettings(){
-  const s=set(); const roles=Object.keys(ROLES);
-  return `<h1>Settings</h1>
-  <form class="card stack" data-form="company"><h3>Company</h3><div class="grid g3"><label>Company name<input id="st-cn" name="companyName" value="${h(s.companyName||'ChetanPro')}"></label><label>Company GSTIN<input id="st-g" name="companyGstin" value="${h(s.companyGstin||'')}"></label><label>Company state (for CGST/SGST vs IGST)<select id="st-s" name="companyState">${STATES.map(x=>opt(x,x,s.companyState||'Uttar Pradesh')).join('')}</select></label><label>Sales phone / WhatsApp<input id="st-ph" name="salesPhone" value="${h(s.salesPhone||'')}"></label><label>Quote validity (days)<input id="st-qd" name="quoteDays" type="number" value="${h(s.quoteDays||7)}"></label><label>Low stock alert at<input id="st-ls" name="lowStock" type="number" value="${h(s.lowStock||20)}"></label><label>Default agent commission %<input id="st-dc" name="defaultCommission" type="number" step="0.1" value="${h(s.defaultCommission||0)}"></label></div>
-  <label>Company address (on invoices)<textarea id="st-ad" name="companyAddress">${h(s.companyAddress||'')}</textarea></label>
-  <h3>Business rules</h3><p class="small muted">These answer open questions from the blueprint. Change them any time.</p>
-  <label class="chk"><input type="checkbox" name="stackSchemes"${s.stackSchemes?' checked':''}> Schemes stack on top of a customer's own discount (off = best single rule only)</label>
-  <label class="chk"><input type="checkbox" name="agentsCanOrder"${s.agentsCanOrder!==false?' checked':''}> Sales agents can place orders for their customers</label>
-  <label class="chk"><input type="checkbox" name="b2cDirect"${s.b2cDirect?' checked':''}> Individual (B2C) buyers place direct orders (off = they send order requests)</label>
-  <div class="row end"><button class="btn pri">Save settings</button></div></form>
-  <form class="card stack" data-form="roleperm"><h3>Role default permissions</h3><p class="small muted">Every user gets their role's defaults unless you override them on that user.</p>
-  <div class="tablewrap"><table><thead><tr><th>Permission</th>${roles.map(r=>`<th>${h(ROLES[r].replace(' (B2C)',''))}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([k,l])=>`<tr><td>${h(l)}</td>${roles.map(r=>`<td><input type="checkbox" aria-label="${h(l)} for ${h(ROLES[r])}" name="rp_${r}_${k}"${roleDefault(r,k)?' checked':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <div class="row end"><button class="btn pri">Save role permissions</button></div></form>
-  <div class="card stack"><h3>Sample data</h3><p class="small muted">Load or remove the sample catalogue and the two demo accounts (Demo Traders 9000000001, Demo Agent 9000000002). To log in as them, tap Register in the app with that mobile and set any 6-digit PIN. Remove the samples before you share the app with real customers, because anyone could claim the demo accounts.</p><div class="row"><button class="btn" data-act="seed">Load samples</button><button class="btn bad" data-act="unseed">Remove samples</button></div></div>`;
-}
-FORM.company = async fd=>{ await saveSettings({companyName:fd.companyName,companyGstin:(fd.companyGstin||'').toUpperCase(),companyState:fd.companyState,salesPhone:fd.salesPhone,quoteDays:+fd.quoteDays||7,lowStock:+fd.lowStock||20,defaultCommission:+fd.defaultCommission||0,companyAddress:fd.companyAddress,stackSchemes:!!fd.stackSchemes,agentsCanOrder:!!fd.agentsCanOrder,b2cDirect:!!fd.b2cDirect}); await audit('Settings changed','',''); toast('Settings saved.'); };
-FORM.roleperm = async fd=>{ const rd={}; Object.keys(ROLES).forEach(r=>{ rd[r]={}; PERMS.forEach(([k])=>rd[r][k]=!!fd[`rp_${r}_${k}`]); }); await saveSettings({roleDefaults:rd}); await audit('Role permissions changed','',''); toast('Role permissions saved.'); };
-
-/* ---------- audit ---------- */
-function aAudit(){ return `<h1>Audit log</h1><p class="small muted">Latest 150 actions: approvals, status and price changes, orders and payments.</p>${S.audit.length?`<div class="tablewrap"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>On</th><th>Detail</th></tr></thead><tbody>${S.audit.map(x=>`<tr><td class="small">${fmtDT(x.at)}</td><td>${h(x.actor)}</td><td class="b">${h(x.action)}</td><td>${h(x.entity)}</td><td class="small">${h(x.note)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No actions recorded yet.</div>'}`; }
-
-/* ---------- sample data ---------- */
-const SAMPLE = {
-  cats:[['c-ply','Plywood'],['c-bb','Block Board'],['c-pvc','PVC Sheets'],['c-wpcf','WPC Frames'],['c-wpcd','WPC Doors'],['c-flush','Flush Doors'],['c-nv','Natural Veneer'],['c-ev','Engineered Veneer']],
-  brands:[['b-a','Sample Brand A'],['b-b','Sample Brand B'],['b-c','Sample Brand C']],
-  prods:[
-   ['s-p1','PLY-18-BWP','Sample BWP Plywood 18 mm','c-ply','b-a','BWP','18','8 x 4 ft','sheet',3600,2800,2450,18,'4412',140],
-   ['s-p2','PLY-12-MR','Sample MR Plywood 12 mm','c-ply','b-b','MR','12','8 x 4 ft','sheet',1900,1450,1250,18,'4412',220],
-   ['s-p3','PLY-19-MAR','Sample Marine Plywood 19 mm','c-ply','b-a','Marine','19','8 x 4 ft','sheet',4800,3800,3400,18,'4412',60],
-   ['s-p4','BB-19-STD','Sample Block Board 19 mm','c-bb','b-b','Pine core','19','8 x 4 ft','sheet',3100,2350,2100,18,'4418',90],
-   ['s-p5','PVC-18-WH','Sample PVC Sheet 18 mm','c-pvc','b-c','Hi-density','18','8 x 4 ft','sheet',3900,3050,2800,18,'3921',45],
-   ['s-p6','WPC-FR-4','Sample WPC Door Frame 4 in','c-wpcf','b-c','','','7 ft','running ft',320,240,215,18,'3925',800],
-   ['s-p7','WPC-DR-30','Sample WPC Door 30 mm','c-wpcd','b-c','','30','7 x 3 ft','piece',5200,4100,3700,18,'3925',35],
-   ['s-p8','FD-32-STD','Sample Flush Door 32 mm','c-flush','b-a','Commercial','32','7 x 3 ft','piece',3400,2600,2300,18,'4418',75],
-   ['s-p9','NV-TEAK-A','Sample Natural Teak Veneer','c-nv','b-b','A grade','0.5','8 x 4 ft','sheet',5600,4400,4000,18,'4408',30],
-   ['s-p10','EV-WAL-01','Sample Engineered Walnut Veneer','c-ev','b-b','','0.5','8 x 4 ft','sheet',3200,2450,2200,18,'4408',12]
-  ]
-};
-ACT.seed = async ()=>{
-  toast('Loading samples…');
-  for(const [i,[id,n]] of SAMPLE.cats.entries()) if(!S.categories[id]) await put('categories',id,{name:n,sort:i+1,active:true,sample:true});
-  for(const [id,n] of SAMPLE.brands) if(!S.brands[id]) await put('brands',id,{name:n,active:true,sample:true});
-  for(const [id,code,name,cat,br,grade,th,size,unit,mrp,base,floor,gst,hsn,stock] of SAMPLE.prods) if(!S.products[id]) await put('products',id,{code,name,categoryId:cat,brandId:br,grade,thickness:th,size,unit,mrp,basePrice:base,floorPrice:floor,gst,hsn,stock,active:true,specs:'Sample item. Replace with your real catalogue.',sample:true});
-  const now=new Date().toISOString(); const n=set().nextIds||{};
-  if(!S.accounts['demo-agent']) await put('accounts','demo-agent',{mobile:'9000000002',name:'Demo Agent',company:'',typeRequested:'agent',role:'agent',status:'approved',publicId:'SA1000',city:'Lucknow',state:'Uttar Pradesh',agentId:'',createdAt:now,approvedAt:now,perms:{},hiddenCats:[],registeredBy:'admin',sample:true});
-  if(!S.accounts['demo-dealer']) await put('accounts','demo-dealer',{mobile:'9000000001',name:'Demo Owner',company:'Demo Traders',typeRequested:'dealer',role:'dealer',status:'approved',publicId:'AG1000',city:'Lucknow',state:'Uttar Pradesh',address:'Sample address, Lucknow',gstin:'',agentId:'demo-agent',discountPct:15,creditLimit:200000,minOrder:0,createdAt:now,approvedAt:now,perms:{credit:true},hiddenCats:[],registeredBy:'admin',sample:true});
-  if(!S.rules['demo-r1']) await put('rules','demo-r1',{appliesTo:'user',appliesId:'demo-dealer',scope:'product',scopeId:'s-p1',type:'fixed',value:2450,minQty:0,from:'',to:'',active:true,sample:true});
-  if(!S.commrules['demo-c1']) await put('commrules','demo-c1',{agentId:'',scope:'all',scopeId:'',pct:1,active:true,sample:true});
-  if(!S.commrules['demo-c2']) await put('commrules','demo-c2',{agentId:'',scope:'category',scopeId:'c-wpcd',pct:2,active:true,sample:true});
-  await saveSettings({nextIds:{AG:Math.max(1001,+n.AG||0),SA:Math.max(1001,+n.SA||0)}, companyName:set().companyName||'ChetanPro', agentsCanOrder:set().agentsCanOrder!==false});
-  await audit('Sample data loaded','',''); toast('Samples loaded. To try them, Register in the app with 9000000001 or 9000000002 and any 6-digit PIN.');
-};
-ACT.unseed = async ()=>{ for(const c of ['categories','brands','products','accounts','rules','commrules']) for(const x of vals(S[c])) if(x.sample){ if(c==='categories' && vals(S.products).some(p=>p.categoryId===x.id && !p.sample)) continue; if(c==='brands' && vals(S.products).some(p=>p.brandId===x.id && !p.sample)) continue; await del(c,x.id); }
-  await audit('Sample data removed','',''); toast('Samples removed. Orders made with them stay in the records.'); };
 </script>
-
-</body></html>
+</body>
+</html>
